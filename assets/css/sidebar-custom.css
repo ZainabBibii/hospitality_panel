@@ -1,0 +1,164 @@
+/* Custom styles for the hotel admin sidebar */
+
+
+/* Sidebar header styling */
+.nav-header {
+  padding: 0.5rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Navigation arrow transitions */
+.nav-arrow {
+  transition: transform 0.3s ease;
+  margin-left: auto;
+}
+
+.menu-open .nav-arrow {
+  transform: rotate(90deg);
+}
+
+/* Treeview styling */
+.nav-treeview {
+  display: none !important;
+  padding-left: 1rem;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 0.25rem;
+  margin: 0.25rem 0;
+}
+
+.menu-open .nav-treeview {
+  display: block !important;
+  
+}
+
+/* Active link styling */
+.nav-link.active {
+  background-color: #007bff !important;
+  color: white !important;
+}
+
+.nav-link.active .nav-icon {
+  color: white !important;
+}
+
+/* Hover effects */
+.nav-link:hover {
+  background-color: rgba(0, 123, 255, 0.1);
+  transition: background-color 0.3s ease;
+}
+
+/* Logout button styling */
+.nav-link.text-danger:hover {
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
+.nav-link.text-danger {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+/* Icon spacing */
+.nav-icon {
+  margin-right: 0.5rem;
+  width: 1.2rem;
+  text-align: center;
+}
+
+/* Content sections */
+.content-section {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sidebar-wrapper {
+    width: 100%;
+  }
+
+  .nav-header {
+    font-size: 0.7rem;
+  }
+
+  .brand-text {
+    font-size: 0.9rem;
+  }
+}
+
+/* Smooth transitions for treeview */
+.nav-treeview {
+  transition: all 0.3s ease;
+}
+
+/* Badge styling for notifications */
+.nav-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.25rem;
+}
+
+/* Custom scrollbar for sidebar */
+.sidebar-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: #6c757d transparent;
+}
+
+.sidebar-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-wrapper::-webkit-scrollbar-thumb {
+  background-color: #6c757d;
+  border-radius: 3px;
+}
+
+/* Enhanced treeview item styling */
+.nav-treeview .nav-item .nav-link {
+  padding-left: 2rem;
+  font-size: 0.9rem;
+}
+
+.nav-treeview .nav-item .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Small box hover effects */
+.small-box:hover {
+  transform: translateY(-2px);
+  transition: transform 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Alert styling for placeholder content */
+.alert-info {
+  border-left: 4px solid #17a2b8;
+}
+
+/* Card animations */
+.card {
+  transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}

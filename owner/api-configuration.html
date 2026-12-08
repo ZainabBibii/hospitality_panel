@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | API Configuration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+    
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Amena: Hospitality Rating | API Configuration" />
+    <meta name="author" content="EdricTech" />
+    <meta name="description" content="Ameena Hospital Rating application is a software application that enables the classification of hotels nation wide enabling creation of sub-admins for each state and assigned Agents" />
+    
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q=" crossorigin="anonymous" media="print" onload="this.media='all'" />
+    
+    <!-- Third Party Plugins -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css" integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0=" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css" integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4=" crossorigin="anonymous" />
+
+    <!-- Required Plugin(AdminLTE) -->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .app-content-header {
+            background: linear-gradient(135deg, #1173d4 0%, #0d5cb6 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .app-content-header h3 {
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        
+        .card-header h5 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1173d4;
+            box-shadow: 0 0 0 0.2rem rgba(17, 115, 212, 0.25);
+        }
+        
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+        }
+        
+        .btn-primary {
+            background-color: #1173d4;
+            border-color: #1173d4;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0d5cb6;
+            border-color: #0d5cb6;
+        }
+        
+        .api-section {
+            margin-bottom: 2rem;
+        }
+        
+        .api-section h6 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .api-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .api-icon.maps {
+            background-color: #e3f2fd;
+            color: #1173d4;
+        }
+        
+        .api-icon.sms {
+            background-color: #e8f5e9;
+            color: #4caf50;
+        }
+        
+        .api-icon.payment {
+            background-color: #fff3e0;
+            color: #ff9800;
+        }
+        
+        .api-icon.push {
+            background-color: #f3e5f5;
+            color: #9c27b0;
+        }
+        
+        .api-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-connected {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-disconnected {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-testing {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .test-btn {
+            margin-left: 1rem;
+        }
+        
+        .settings-saved-alert {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            min-width: 300px;
+        }
+        
+        .api-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+        <!-- Header -->
+        <nav class="app-header navbar navbar-expand bg-body">
+            <div class="container-fluid">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                            <i class="bi bi-list"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a href="#" class="nav-link">Home</a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a href="#" class="nav-link">Contact</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+                            <i class="bi bi-search"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                            <i class="bi bi-chat-text"></i>
+                            <span class="navbar-badge badge text-bg-danger">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                            <i class="bi bi-bell-fill"></i>
+                            <span class="navbar-badge badge text-bg-warning">15</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                            <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                            <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown user-menu">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img src="/assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="User Image" />
+                            <span class="d-none d-md-inline">Super Admin</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Sidebar will be injected here by sidebar-component.js -->
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <h3 class="mb-0">API Configuration</h3>
+                            <p class="mb-0 opacity-75">Manage third-party API integrations and push notifications</p>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <div class="btn-group">
+                                <button class="btn btn-light" id="testAllBtn">
+                                    <i class="bi bi-plug me-1"></i> Test All Connections
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-content">
+                <div class="container-fluid">
+                    <!-- Google Maps API -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="api-icon maps">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">Google Maps API</h5>
+                                    <span class="api-status status-connected">
+                                        <i class="bi bi-check-circle me-1"></i> Connected
+                                    </span>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary test-btn" data-api="maps">
+                                <i class="bi bi-lightning-charge me-1"></i> Test Connection
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form class="api-form" data-api="maps">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="mapsPublicKey" class="form-label">Public Key</label>
+                                            <input type="text" class="form-control" id="mapsPublicKey" 
+                                                   placeholder="Enter Google Maps Public Key"
+                                                   value="AIzaSyB_example_public_key_123">
+                                            <div class="api-info">Used for client-side map rendering</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="mapsSecretKey" class="form-label">Secret Key</label>
+                                            <input type="password" class="form-control" id="mapsSecretKey" 
+                                                   placeholder="Enter Google Maps Secret Key"
+                                                   value="sk_example_secret_key_456">
+                                            <div class="api-info">Used for server-side geocoding</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">Save API Keys</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- SMS API -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="api-icon sms">
+                                    <i class="bi bi-chat-dots-fill"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">SMS Gateway API</h5>
+                                    <span class="api-status status-connected">
+                                        <i class="bi bi-check-circle me-1"></i> Connected
+                                    </span>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary test-btn" data-api="sms">
+                                <i class="bi bi-lightning-charge me-1"></i> Test Connection
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form class="api-form" data-api="sms">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="smsPublicKey" class="form-label">Public Key</label>
+                                            <input type="text" class="form-control" id="smsPublicKey" 
+                                                   placeholder="Enter SMS Public Key"
+                                                   value="sms_pub_example_key_789">
+                                            <div class="api-info">Your SMS provider public API key</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="smsSecretKey" class="form-label">Secret Key</label>
+                                            <input type="password" class="form-control" id="smsSecretKey" 
+                                                   placeholder="Enter SMS Secret Key"
+                                                   value="sms_sec_example_key_012">
+                                            <div class="api-info">Your SMS provider secret API key</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="smsSenderId" class="form-label">Sender ID</label>
+                                    <input type="text" class="form-control" id="smsSenderId" 
+                                           placeholder="Enter Sender ID"
+                                           value="AMENA-HOTEL">
+                                    <div class="api-info">Display name for sent SMS messages</div>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">Save SMS Configuration</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Paystack API -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="api-icon payment">
+                                    <i class="bi bi-credit-card-2-front-fill"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">Paystack Payment API</h5>
+                                    <span class="api-status status-connected">
+                                        <i class="bi bi-check-circle me-1"></i> Connected
+                                    </span>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary test-btn" data-api="paystack">
+                                <i class="bi bi-lightning-charge me-1"></i> Test Connection
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form class="api-form" data-api="paystack">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="paystackPublicKey" class="form-label">Public Key</label>
+                                            <input type="text" class="form-control" id="paystackPublicKey" 
+                                                   placeholder="Enter Paystack Public Key"
+                                                   value="pk_test_example_public_key_345">
+                                            <div class="api-info">Used for client-side payment initialization</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="paystackSecretKey" class="form-label">Secret Key</label>
+                                            <input type="password" class="form-control" id="paystackSecretKey" 
+                                                   placeholder="Enter Paystack Secret Key"
+                                                   value="sk_test_example_secret_key_678">
+                                            <div class="api-info">Used for server-side payment verification</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">Save Payment Keys</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Push Notifications API -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="api-icon push">
+                                    <i class="bi bi-bell-fill"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">Push Notifications</h5>
+                                    <span class="api-status status-disconnected">
+                                        <i class="bi bi-x-circle me-1"></i> Not Configured
+                                    </span>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary test-btn" data-api="push">
+                                <i class="bi bi-lightning-charge me-1"></i> Test Connection
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form class="api-form" data-api="push">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="pushServerKey" class="form-label">Server Key</label>
+                                            <input type="password" class="form-control" id="pushServerKey" 
+                                                   placeholder="Enter Firebase Server Key">
+                                            <div class="api-info">Firebase Cloud Messaging Server Key</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="pushSenderId" class="form-label">Sender ID</label>
+                                            <input type="text" class="form-control" id="pushSenderId" 
+                                                   placeholder="Enter Firebase Sender ID">
+                                            <div class="api-info">Firebase Cloud Messaging Sender ID</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="pushVapidKey" class="form-label">VAPID Public Key</label>
+                                            <input type="text" class="form-control" id="pushVapidKey" 
+                                                   placeholder="Enter VAPID Public Key">
+                                            <div class="api-info">Voluntary Application Server Identification</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="pushVapidPrivate" class="form-label">VAPID Private Key</label>
+                                            <input type="password" class="form-control" id="pushVapidPrivate" 
+                                                   placeholder="Enter VAPID Private Key">
+                                            <div class="api-info">Keep this key secure and private</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="notification-section mt-4">
+                                    <h6>Push Notification Settings</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="pushEnabled">
+                                                    <label class="form-check-label" for="pushEnabled">
+                                                        Enable Push Notifications
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="pushSound" checked>
+                                                    <label class="form-check-label" for="pushSound">
+                                                        Enable Sound
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="pushVibration" checked>
+                                                    <label class="form-check-label" for="pushVibration">
+                                                        Enable Vibration
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="pushBadge" checked>
+                                                    <label class="form-check-label" for="pushBadge">
+                                                        Show Badge Count
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">Save Push Settings</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="float-end d-none d-sm-inline">
+                Hospitality Classification System
+            </div>
+            <strong>
+                Copyright &copy; 2014-2025&nbsp;
+                <a href="https://edrictech.com.ng" target="_blank" class="text-decoration-none">Powered By EdricTech</a>.
+            </strong>
+            All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Settings Saved Alert -->
+    <div class="alert alert-success alert-dismissible fade settings-saved-alert" role="alert" id="settingsSavedAlert">
+        <i class="bi bi-check-circle me-2"></i>
+        <strong>Success!</strong> Your API configuration has been saved.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script src="./js/adminlte.js"></script>
+    
+    <script>
+        const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
+        const Default = {
+            scrollbarTheme: "os-theme-light",
+            scrollbarAutoHide: "leave",
+            scrollbarClickScroll: true,
+        };
+        document.addEventListener("DOMContentLoaded", function () {
+            const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+            if (sidebarWrapper && OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined) {
+                OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+                    scrollbars: {
+                        theme: Default.scrollbarTheme,
+                        autoHide: Default.scrollbarAutoHide,
+                        clickScroll: Default.scrollbarClickScroll,
+                    },
+                });
+            }
+        });
+    </script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const cssLink = document.querySelector('link[href*="css/adminlte.css"]');
+            if (!cssLink) return;
+            
+            const cssHref = cssLink.getAttribute("href");
+            const deploymentPath = cssHref.slice(0, cssHref.indexOf("css/adminlte.css"));
+            
+            document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
+                const originalSrc = img.getAttribute("src");
+                if (originalSrc) {
+                    const relativeSrc = originalSrc.slice(1);
+                    img.src = deploymentPath + relativeSrc;
+                }
+            });
+        });
+    </script>
+
+    <script src="./js/sidebar-component.js"></script>
+    
+    <script>
+        // API Configuration Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Test All Connections Button
+            document.getElementById('testAllBtn').addEventListener('click', function() {
+                const testButtons = document.querySelectorAll('.test-btn');
+                testButtons.forEach(btn => {
+                    testApiConnection(btn.dataset.api);
+                });
+            });
+            
+            // Individual Test Connection Buttons
+            document.querySelectorAll('.test-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    testApiConnection(this.dataset.api);
+                });
+            });
+            
+            // Form Submission Handlers
+            document.querySelectorAll('.api-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const apiName = this.dataset.api;
+                    saveApiConfiguration(apiName);
+                });
+            });
+            
+            // Test API Connection
+            function testApiConnection(apiName) {
+                const statusElement = document.querySelector(`[data-api="${apiName}"]`).closest('.card-header').querySelector('.api-status');
+                const testBtn = document.querySelector(`[data-api="${apiName}"]`);
+                
+                // Show testing state
+                statusElement.className = 'api-status status-testing';
+                statusElement.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Testing...';
+                testBtn.disabled = true;
+                
+                // Simulate API test (in real app, this would be an actual API call)
+                setTimeout(() => {
+                    // Randomly determine success for demo purposes
+                    const isSuccess = Math.random() > 0.3;
+                    
+                    if (isSuccess) {
+                        statusElement.className = 'api-status status-connected';
+                        statusElement.innerHTML = '<i class="bi bi-check-circle me-1"></i> Connected';
+                    } else {
+                        statusElement.className = 'api-status status-disconnected';
+                        statusElement.innerHTML = '<i class="bi bi-x-circle me-1"></i> Connection Failed';
+                    }
+                    
+                    testBtn.disabled = false;
+                }, 2000);
+            }
+            
+            // Save API Configuration
+            function saveApiConfiguration(apiName) {
+                showSettingsSavedAlert();
+                
+                // Update status to connected when saving (in real app, verify first)
+                if (apiName === 'push') {
+                    const statusElement = document.querySelector(`[data-api="${apiName}"]`).closest('.card-header').querySelector('.api-status');
+                    statusElement.className = 'api-status status-connected';
+                    statusElement.innerHTML = '<i class="bi bi-check-circle me-1"></i> Connected';
+                }
+            }
+            
+            // Show settings saved alert
+            function showSettingsSavedAlert() {
+                const alert = document.getElementById('settingsSavedAlert');
+                alert.style.display = 'block';
+                alert.classList.add('show');
+                
+                // Auto hide after 3 seconds
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 150);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

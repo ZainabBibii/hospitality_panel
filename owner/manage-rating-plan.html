@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!--begin::Head-->
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | Rate Plans</title>
+    <!--begin::Accessibility Meta Tags-->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#007bff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1a1a1a"
+      media="(prefers-color-scheme: dark)"
+    />
+    <!--end::Accessibility Meta Tags-->
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="Amena: Hospitality Rating | Rate Plans" />
+    <meta name="author" content="EdricTech" />
+    <meta
+      name="description"
+      content="Manage hotel rate plans and pricing for different star categories"
+    />
+    <!--end::Primary Meta Tags-->
+    <!--begin::Fonts-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+      integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q="
+      crossorigin="anonymous"
+    />
+    <!--end::Fonts-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(OverlayScrollbars)-->
+    <!--begin::Third Party Plugin(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(Bootstrap Icons)-->
+    <!--begin::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    <!--end::Required Plugin(AdminLTE)-->
+
+    <style>
+      .table-container {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-top: 20px;
+      }
+      .btn-change {
+        min-width: 120px;
+      }
+      .star {
+        color: #ffc107;
+      }
+      .rate-plan-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-left: 4px solid #007bff;
+      }
+      .rate-plan-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .rate-plan-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+      }
+      .rate-plan-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #28a745;
+      }
+      .rate-plan-description {
+        color: #6c757d;
+        margin-bottom: 10px;
+      }
+      .rate-plan-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .feature-badge {
+        background: #e9ecef;
+        color: #495057;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+      }
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+      }
+      .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .page-title {
+        color: #2c3e50;
+        font-weight: 700;
+      }
+      .stats-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .stats-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #007bff;
+        margin-bottom: 5px;
+      }
+      .stats-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+      }
+      .rate-plan-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .table-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <!--end::Head-->
+  <!--begin::Body-->
+  <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
+    <!--begin::App Wrapper-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <div class="container-fluid">
+          <!--begin::Start Navbar Links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-lte-toggle="sidebar"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Home</a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Contact</a>
+            </li>
+          </ul>
+          <!--end::Start Navbar Links-->
+          <!--begin::End Navbar Links-->
+          <ul class="navbar-nav ms-auto">
+            <!--begin::Navbar Search-->
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-widget="navbar-search"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-search"></i>
+              </a>
+            </li>
+            <!--end::Navbar Search-->
+            <!--begin::Messages Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-chat-text"></i>
+                <span class="navbar-badge badge text-bg-danger">3</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <a href="#" class="dropdown-item">
+                  <!--begin::Message-->
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="/assets/img/user1-128x128.jpg"
+                        alt="User Avatar"
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <h3 class="dropdown-item-title">
+                        Brad Diesel
+                        <span class="float-end fs-7 text-danger"
+                          ><i class="bi bi-star-fill"></i
+                        ></span>
+                      </h3>
+                      <p class="fs-7">Call me whenever you can...</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                  <!--end::Message-->
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer"
+                  >See All Messages</a
+                >
+              </div>
+            </li>
+            <!--end::Messages Dropdown Menu-->
+            <!--begin::Notifications Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-bell-fill"></i>
+                <span class="navbar-badge badge text-bg-warning">15</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <span class="dropdown-item dropdown-header"
+                  >15 Notifications</span
+                >
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-envelope me-2"></i> 4 new messages
+                  <span class="float-end text-secondary fs-7">3 mins</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer">
+                  See All Notifications
+                </a>
+              </div>
+            </li>
+            <!--end::Notifications Dropdown Menu-->
+            <!--begin::Fullscreen Toggle-->
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i
+                  data-lte-icon="minimize"
+                  class="bi bi-fullscreen-exit"
+                  style="display: none"
+                ></i>
+              </a>
+            </li>
+            <!--end::Fullscreen Toggle-->
+            <!--begin::User Menu Dropdown-->
+            <li class="nav-item dropdown user-menu">
+              <a
+                href="#"
+                class="nav-link dropdown-toggle"
+                data-bs-toggle="dropdown"
+              >
+                <img
+                  src="/assets/img/user2-160x160.jpg"
+                  class="user-image rounded-circle shadow"
+                  alt="User Image"
+                />
+                <span class="d-none d-md-inline">Super Admin</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <!--begin::User Image-->
+                <li class="user-header text-bg-primary">
+                  <img
+                    src="/assets/img/user2-160x160.jpg"
+                    class="rounded-circle shadow"
+                    alt="User Image"
+                  />
+                  <p>
+                    Super Admin - Hotel Classification
+                    <small>Member since Nov. 2023</small>
+                  </p>
+                </li>
+                <!--end::User Image-->
+                <!--begin::Menu Body-->
+                <li class="user-body">
+                  <!--begin::Row-->
+                  <div class="row">
+                    <div class="col-4 text-center">
+                      <a href="#">Hotels</a>
+                    </div>
+                    <div class="col-4 text-center"><a href="#">Agents</a></div>
+                    <div class="col-4 text-center"><a href="#">States</a></div>
+                  </div>
+                  <!--end::Row-->
+                </li>
+                <!--end::Menu Body-->
+                <!--begin::Menu Footer-->
+                <li class="user-footer">
+                  <a href="#" class="btn btn-default btn-flat">Profile</a>
+                  <a href="#" class="btn btn-default btn-flat float-end"
+                    >Sign out</a
+                  >
+                </li>
+                <!--end::Menu Footer-->
+              </ul>
+            </li>
+            <!--end::User Menu Dropdown-->
+          </ul>
+          <!--end::End Navbar Links-->
+        </div>
+        <!--end::Container-->
+      </nav>
+      <!--end::Header-->
+      
+      <!--begin::Sidebar-->
+      <!-- The sidebar will be injected here -->
+      <!--end::Sidebar-->
+      
+      <!--begin::App Main-->
+      <main class="app-main">
+        <div class="container py-4">
+          <!-- Header Section -->
+          <div class="header-actions">
+            <div>
+              <h2 class="page-title mb-1">Hotel Rate Plans</h2>
+              <p class="text-muted mb-0">Manage pricing and rate plans for different hotel categories</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRatePlanModal">
+                <i class="bi bi-plus-circle me-2"></i> Add Rate Plan
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="row">
+            <div class="col-md-3">
+              <div class="stats-card">
+                <div class="stats-value">5</div>
+                <div class="stats-label">Active Rate Plans</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stats-card">
+                <div class="stats-value">₦285,000</div>
+                <div class="stats-label">Total Revenue Potential</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stats-card">
+                <div class="stats-value">12</div>
+                <div class="stats-label">Hotels Using Plans</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stats-card">
+                <div class="stats-value">3</div>
+                <div class="stats-label">Custom Plans</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rate Plans Grid View -->
+          <div class="table-container">
+            <h4 class="mb-3">Rate Plans Overview</h4>
+            <div class="rate-plan-grid" id="ratePlansGrid">
+              <!-- Rate plans will be dynamically added here -->
+            </div>
+          </div>
+
+          <!-- Standard Rate Chart Table -->
+          <div class="table-container">
+            <h4 class="mb-3">Standard Rate Chart</h4>
+            <p class="text-muted mb-4">You can configure these rates in the backend admin panel.</p>
+
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Star Category</th>
+                    <th>Fee to be Paid (₦)</th>
+                    <th>Description</th>
+                    <th>Price (₦)</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rateTableBody">
+                  <!-- Table rows will be populated by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Change Price Modal -->
+      <div class="modal fade" id="priceModal" tabindex="-1" aria-labelledby="priceModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="priceModalLabel">Change Price</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <form id="priceForm">
+                <div class="mb-3">
+                  <label for="newPrice" class="form-label">Enter New Price (₦)</label>
+                  <input type="number" class="form-control" id="newPrice" required>
+                </div>
+              </form>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-primary" id="savePrice">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Rate Plan Modal -->
+      <div class="modal fade" id="addRatePlanModal" tabindex="-1" aria-labelledby="addRatePlanModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+              <h5 class="modal-title" id="addRatePlanModalLabel">Add New Rate Plan</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <form id="addRatePlanForm">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="planName" class="form-label">Plan Name</label>
+                      <input type="text" class="form-control" id="planName" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="planPrice" class="form-label">Price (₦)</label>
+                      <input type="number" class="form-control" id="planPrice" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="planDescription" class="form-label">Description</label>
+                  <textarea class="form-control" id="planDescription" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Star Category</label>
+                  <div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="starCategory" id="star1" value="1">
+                      <label class="form-check-label" for="star1">1 Star</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="starCategory" id="star2" value="2">
+                      <label class="form-check-label" for="star2">2 Stars</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="starCategory" id="star3" value="3">
+                      <label class="form-check-label" for="star3">3 Stars</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="starCategory" id="star4" value="4">
+                      <label class="form-check-label" for="star4">4 Stars</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="starCategory" id="star5" value="5">
+                      <label class="form-check-label" for="star5">5 Stars</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Features</label>
+                  <div class="feature-selection">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="feature1" value="Priority Support">
+                      <label class="form-check-label" for="feature1">Priority Support</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="feature2" value="Extended Warranty">
+                      <label class="form-check-label" for="feature2">Extended Warranty</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="feature3" value="Marketing Package">
+                      <label class="form-check-label" for="feature3">Marketing Package</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="feature4" value="Training Sessions">
+                      <label class="form-check-label" for="feature4">Training Sessions</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="validityPeriod" class="form-label">Validity Period (Months)</label>
+                  <input type="number" class="form-control" id="validityPeriod" value="12" min="1" max="36">
+                </div>
+              </form>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-primary" id="saveRatePlan">Create Rate Plan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--end::App Main-->
+      
+      <!--begin::Footer-->
+      <div id="footer-placeholder"></div>
+      <!--end::Footer-->
+    </div>
+    <!--end::App Wrapper-->
+
+    <!-- === inject footer ==== -->
+    <script>
+      fetch("/footer.html")
+        .then(res => res.text())
+        .then(html => {
+          document.getElementById("footer-placeholder").innerHTML = html;
+        });
+    </script>
+
+    <!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(popperjs for Bootstrap 5)-->
+    
+    <!--begin::Required Plugin(Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(Bootstrap 5)-->
+    
+    <!--begin::Required Plugin(AdminLTE)-->
+    <script src="./js/adminlte.js"></script>
+    <!--end::Required Plugin(AdminLTE)-->
+
+    <script>
+      // Sample data for rate plans
+      const ratePlans = [
+        {
+          id: 1,
+          name: "Premium Package",
+          price: 120000,
+          description: "Comprehensive package with all features included",
+          starCategory: "5",
+          features: ["Priority Support", "Extended Warranty", "Marketing Package", "Training Sessions"],
+          validity: 12,
+          isCustom: true
+        },
+        {
+          id: 2,
+          name: "Business Package",
+          price: 85000,
+          description: "Ideal for established hotels with moderate needs",
+          starCategory: "4",
+          features: ["Priority Support", "Marketing Package"],
+          validity: 12,
+          isCustom: true
+        },
+        {
+          id: 3,
+          name: "Starter Package",
+          price: 45000,
+          description: "Perfect for new hotels getting started",
+          starCategory: "3",
+          features: ["Basic Support"],
+          validity: 6,
+          isCustom: true
+        }
+      ];
+
+      // Standard rate chart data
+      const standardRates = [
+        { id: 1, stars: 1, fee: 25000, description: "Basic compliance / registration fee", price: 25000 },
+        { id: 2, stars: 2, fee: 35000, description: "Moderate service level", price: 35000 },
+        { id: 3, stars: 3, fee: 50000, description: "Mid-tier hotel", price: 50000 },
+        { id: 4, stars: 4, fee: 75000, description: "High-standard hotel", price: 75000 },
+        { id: 5, stars: 5, fee: 100000, description: "Premium classification fee", price: 100000 }
+      ];
+
+      // DOM Elements
+      const ratePlansGrid = document.getElementById('ratePlansGrid');
+      const rateTableBody = document.getElementById('rateTableBody');
+      const savePriceBtn = document.getElementById('savePrice');
+      const saveRatePlanBtn = document.getElementById('saveRatePlan');
+      
+      // State variables
+      let currentEditingRow = null;
+
+      // Initialize the page
+      document.addEventListener('DOMContentLoaded', function() {
+        renderRatePlans();
+        renderRateTable();
+        setupEventListeners();
+      });
+
+      // Setup event listeners
+      function setupEventListeners() {
+        // Save price button
+        savePriceBtn.addEventListener('click', function() {
+          if (currentEditingRow) {
+            const newPrice = document.getElementById('newPrice').value;
+            if (newPrice) {
+              // Update the table
+              currentEditingRow.cells[3].textContent = parseInt(newPrice).toLocaleString();
+              
+              // Update the data
+              const rateId = parseInt(currentEditingRow.dataset.id);
+              const rate = standardRates.find(r => r.id === rateId);
+              if (rate) {
+                rate.price = parseInt(newPrice);
+              }
+              
+              // Close modal
+              const modal = bootstrap.Modal.getInstance(document.getElementById('priceModal'));
+              modal.hide();
+              
+              // Show success message
+              alert('Price updated successfully!');
+            }
+          }
+        });
+        
+        // Save rate plan button
+        saveRatePlanBtn.addEventListener('click', function() {
+          const planName = document.getElementById('planName').value;
+          const planPrice = document.getElementById('planPrice').value;
+          const planDescription = document.getElementById('planDescription').value;
+          const starCategory = document.querySelector('input[name="starCategory"]:checked');
+          const validityPeriod = document.getElementById('validityPeriod').value;
+          
+          // Get selected features
+          const selectedFeatures = [];
+          document.querySelectorAll('.feature-selection input:checked').forEach(checkbox => {
+            selectedFeatures.push(checkbox.value);
+          });
+          
+          if (planName && planPrice && starCategory) {
+            // Create new rate plan
+            const newPlan = {
+              id: ratePlans.length + 1,
+              name: planName,
+              price: parseInt(planPrice),
+              description: planDescription,
+              starCategory: starCategory.value,
+              features: selectedFeatures,
+              validity: parseInt(validityPeriod),
+              isCustom: true
+            };
+            
+            // Add to data
+            ratePlans.push(newPlan);
+            
+            // Update UI
+            renderRatePlans();
+            
+            // Close modal and reset form
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addRatePlanModal'));
+            modal.hide();
+            document.getElementById('addRatePlanForm').reset();
+            
+            // Show success message
+            alert('Rate plan created successfully!');
+          } else {
+            alert('Please fill in all required fields.');
+          }
+        });
+      }
+
+      // Render rate plans grid
+      function renderRatePlans() {
+        ratePlansGrid.innerHTML = '';
+        
+        ratePlans.forEach(plan => {
+          const planCard = document.createElement('div');
+          planCard.className = 'rate-plan-card';
+          
+          // Generate star rating
+          const stars = generateStarRating(plan.starCategory);
+          
+          // Generate features badges
+          const featuresHTML = plan.features.map(feature => 
+            `<span class="feature-badge">${feature}</span>`
+          ).join('');
+          
+          planCard.innerHTML = `
+            <div class="rate-plan-header">
+              <h5 class="rate-plan-title">${plan.name}</h5>
+              <div class="rate-plan-price">₦${plan.price.toLocaleString()}</div>
+            </div>
+            <div class="rate-plan-description">${plan.description}</div>
+            <div class="mb-2">
+              <strong>Star Category:</strong> ${stars}
+            </div>
+            <div class="rate-plan-features">
+              ${featuresHTML}
+            </div>
+            <div class="mb-2">
+              <small class="text-muted">Valid for ${plan.validity} months</small>
+            </div>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-outline-primary">Edit</button>
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+              <button class="btn btn-sm btn-outline-success">Duplicate</button>
+            </div>
+          `;
+          
+          ratePlansGrid.appendChild(planCard);
+        });
+      }
+
+      // Render rate table
+      function renderRateTable() {
+        rateTableBody.innerHTML = '';
+        
+        standardRates.forEach(rate => {
+          const row = document.createElement('tr');
+          row.dataset.id = rate.id;
+          
+          // Generate star rating
+          const stars = generateStarRating(rate.stars);
+          
+          row.innerHTML = `
+            <td>${stars}</td>
+            <td>${rate.fee.toLocaleString()}</td>
+            <td>${rate.description}</td>
+            <td>${rate.price.toLocaleString()}</td>
+            <td class="text-center">
+              <div class="table-actions">
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#priceModal" onclick="setEditingRow(${rate.id})">
+                  <i class="bi bi-pencil me-1"></i> Edit
+                </button>
+                <button class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-eye me-1"></i> View
+                </button>
+              </div>
+            </td>
+          `;
+          
+          rateTableBody.appendChild(row);
+        });
+      }
+
+      // Generate star rating HTML
+      function generateStarRating(count) {
+        let stars = '';
+        for (let i = 0; i < count; i++) {
+          stars += '<i class="bi bi-star-fill star ms-1"></i>';
+        }
+        return `${count} star${count > 1 ? 's' : ''} ${stars}`;
+      }
+
+      // Set the current editing row
+      function setEditingRow(rateId) {
+        const rate = standardRates.find(r => r.id === rateId);
+        if (rate) {
+          currentEditingRow = document.querySelector(`tr[data-id="${rateId}"]`);
+          document.getElementById('newPrice').value = rate.price;
+          
+          // Update modal title
+          document.getElementById('priceModalLabel').textContent = `Change Price for ${rate.stars} Star Category`;
+        }
+      }
+    </script>
+
+    <script src="./js/sidebar-component.js"></script>
+  </body>
+  <!--end::Body-->
+</html>

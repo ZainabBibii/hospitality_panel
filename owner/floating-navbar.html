@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Navbar</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Navbar base style */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #333;
+      color: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 1rem;
+      transition: all 0.3s ease-in-out;
+      z-index: 1000;
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+    }
+
+    .navbar a:hover {
+      background: #555;
+      border-radius: 5px;
+    }
+
+    /* When user scrolls, give it a floating look */
+    .navbar.floating {
+      background: rgba(51, 51, 51, 0.95);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transform: translateY(10px);
+      border-radius: 10px;
+      width: 95%;
+      margin: 0 auto;
+    }
+
+    /* Content */
+    .content {
+      margin-top: 80px;
+      padding: 20px;
+    }
+
+    section {
+      height: 100vh;
+      border-bottom: 2px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar" id="navbar">
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <div class="content">
+    <section id="home"><h1>Home</h1></section>
+    <section id="services"><h1>Services</h1></section>
+    <section id="about"><h1>About</h1></section>
+    <section id="contact"><h1>Contact</h1></section>
+  </div>
+
+  <script>
+    const navbar = document.getElementById("navbar");
+
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add("floating");
+      } else {
+        navbar.classList.remove("floating");
+      }
+    });
+  </script>
+</body>
+</html>

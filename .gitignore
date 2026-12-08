@@ -1,0 +1,31 @@
+# --- Secrets (never commit) ---
+config/secrets.php
+.env
+*.env
+
+# --- User data / generated files (live on the server only) ---
+uploads/*
+!uploads/.htaccess
+invoices/*
+!invoices/.htaccess
+*.sql
+*.sql.gz
+
+# --- Archives, backups, logs ---
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.log
+error_log
+
+# --- Signing keys ---
+*.jks
+*.keystore
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

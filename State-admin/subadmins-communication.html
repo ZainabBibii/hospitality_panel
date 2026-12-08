@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!--begin::Head-->
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | Communication Management</title>
+    <!--begin::Accessibility Meta Tags-->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#0d5c63"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1a2a2e"
+      media="(prefers-color-scheme: dark)"
+    />
+    <!--end::Accessibility Meta Tags-->
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="Amena: Hospitality Rating | Communication Management" />
+    <meta name="author" content="EdricTech" />
+    <meta
+      name="description"
+      content="Amena Hospitality Rating application enables state-level communication management with templates and bulk notifications"
+    />
+    <!--end::Primary Meta Tags-->
+    <!--begin::Accessibility Features-->
+    <!-- Skip links will be dynamically added by accessibility.js -->
+    <meta name="supported-color-schemes" content="light dark" />
+    <link rel="preload" href="../css/adminlte.css" as="style" />
+    <!--end::Accessibility Features-->
+    <!--begin::Fonts-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+      integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q="
+      crossorigin="anonymous"
+      media="print"
+      onload="this.media='all'"
+    />
+    <!--end::Fonts-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(OverlayScrollbars)-->
+    <!--begin::Third Party Plugin(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(Bootstrap Icons)-->
+    <!--begin::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="../css/adminlte.css" />
+    <!--end::Required Plugin(AdminLTE)-->
+    <!-- apexcharts -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+      integrity="sha256-4MX+61mt9NVfvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
+      crossorigin="anonymous"
+    />
+    <link
+      href="https://cdn.quilljs.com/1.3.6/quill.snow.css"
+      rel="stylesheet"
+    />
+
+    <!-- jsvectormap -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css"
+      integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4="
+      crossorigin="anonymous"
+    />
+
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    <style>
+      :root {
+        --amenaprimary: #0d5c63;
+        --amenaprimary-light: #1a7a83;
+        --amenaprimary-dark: #094147;
+        --amenasecondary: #c9a96e;
+        --amenalight: #f8f9fa;
+        --amenadark: #1a2a2e;
+      }
+      
+      body {
+        background-color: #f8f9fa;
+      }
+      .container {
+        margin-top: 40px;
+      }
+      .card {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: none;
+      }
+      .btn-primary {
+        background-color: var(--amenaprimary);
+        border-color: var(--amenaprimary);
+      }
+      .btn-primary:hover {
+        background-color: var(--amenaprimary-dark);
+        border-color: var(--amenaprimary-dark);
+      }
+      .btn-outline-primary {
+        color: var(--amenaprimary);
+        border-color: var(--amenaprimary);
+      }
+      .btn-outline-primary:hover {
+        background-color: var(--amenaprimary);
+        border-color: var(--amenaprimary);
+      }
+      .table thead th {
+        background-color: var(--amenaprimary);
+        color: white;
+        font-weight: 600;
+      }
+      .navbar {
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .sidebar {
+        background-color: var(--amenadark);
+      }
+      .sidebar .nav-link {
+        color: rgba(255,255,255,0.8);
+      }
+      .sidebar .nav-link:hover, .sidebar .nav-link.active {
+        color: white;
+        background-color: rgba(255,255,255,0.1);
+      }
+      .status-badge {
+        padding: 0.35em 0.65em;
+        font-size: 0.75em;
+        font-weight: 600;
+        border-radius: 0.375rem;
+      }
+      .status-active {
+        background-color: #d1fae5;
+        color: #065f46;
+      }
+      .status-inactive {
+        background-color: #e5e7eb;
+        color: #374151;
+      }
+      .status-sent {
+        background-color: #dbeafe;
+        color: #1e40af;
+      }
+      .status-failed {
+        background-color: #fee2e2;
+        color: #991b1b;
+      }
+      .stats-card {
+        border-left: 4px solid var(--amenaprimary);
+      }
+      .page-header {
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 1rem;
+        margin-bottom: 2rem;
+      }
+      .filter-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+      .template-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-left: 4px solid var(--amenaprimary);
+      }
+      .template-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      }
+      .nav-tabs .nav-link.active {
+        color: var(--amenaprimary);
+        font-weight: 600;
+        border-bottom: 3px solid var(--amenaprimary);
+      }
+      .notification-history {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+      .audience-badge {
+        background-color: #e0f2fe;
+        color: #0369a1;
+        font-size: 0.75rem;
+      }
+      .character-count {
+        font-size: 0.875rem;
+        color: #6c757d;
+      }
+      .character-count.warning {
+        color: #dc3545;
+      }
+      .template-preview {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <!--end::Head-->
+  <!--begin::Body-->
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <!-- Header -->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-lte-toggle="sidebar"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Home</a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Contact</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-widget="navbar-search"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-search"></i>
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-chat-text"></i>
+                <span class="navbar-badge badge text-bg-danger">3</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <a href="#" class="dropdown-item">
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="/assets/img/user1-128x128.jpg"
+                        alt="User Avatar"
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <h3 class="dropdown-item-title">
+                        Brad Diesel
+                        <span class="float-end fs-7 text-danger"
+                          ><i class="bi bi-star-fill"></i
+                        ></span>
+                      </h3>
+                      <p class="fs-7">Call me whenever you can...</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer"
+                  >See All Messages</a
+                >
+              </div>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-bell-fill"></i>
+                <span class="navbar-badge badge text-bg-warning">15</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <span class="dropdown-item dropdown-header"
+                  >15 Notifications</span
+                >
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-envelope me-2"></i> 4 new messages
+                  <span class="float-end text-secondary fs-7">3 mins</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer">
+                  See All Notifications
+                </a>
+              </div>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i
+                  data-lte-icon="minimize"
+                  class="bi bi-fullscreen-exit"
+                  style="display: none"
+                ></i>
+              </a>
+            </li>
+            <li class="nav-item dropdown user-menu">
+              <a
+                href="#"
+                class="nav-link dropdown-toggle"
+                data-bs-toggle="dropdown"
+              >
+                <img
+                  src="/assets/img/user2-160x160.jpg"
+                  class="user-image rounded-circle shadow"
+                  alt="User Image"
+                />
+                <span class="d-none d-md-inline">State Admin</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <li class="user-header text-bg-primary">
+                  <img
+                    src="/assets/img/user2-160x160.jpg"
+                    class="rounded-circle shadow"
+                    alt="User Image"
+                  />
+                  <p>
+                    State Admin - Lagos
+                    <small>Member since Nov. 2023</small>
+                  </p>
+                </li>
+                <li class="user-body">
+                  <div class="row">
+                    <div class="col-4 text-center">
+                      <a href="#">Businesses</a>
+                    </div>
+                    <div class="col-4 text-center"><a href="#">Communication</a></div>
+                    <div class="col-4 text-center"><a href="#">Reports</a></div>
+                  </div>
+                </li>
+                <li class="user-footer">
+                  <a href="#" class="btn btn-default btn-flat">Profile</a>
+                  <a href="#" class="btn btn-default btn-flat float-end"
+                    >Sign out</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Sidebar will be injected here by sidebar-component.js -->
+
+      <!-- Main Content -->
+      <main class="app-main">
+        <div class="container-fluid py-4">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h1 class="h2 fw-bold text-primary">Communication Management</h1>
+                <p class="text-muted">Manage templates and send notifications to businesses and agents in your state</p>
+              </div>
+              <div>
+                <button class="btn btn-success me-2">
+                  <i class="bi bi-file-earmark-excel-fill me-2"></i> Export
+                </button>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#quickSendModal">
+                  <i class="bi bi-send me-2"></i> Quick Send
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="card stats-card">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h5 class="card-title text-muted">Templates</h5>
+                      <h2 class="mb-0">24</h2>
+                    </div>
+                    <div class="align-self-center">
+                      <span class="text-primary fs-1">
+                        <i class="bi bi-file-earmark-text"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <p class="text-muted mb-0">12 Email, 12 SMS</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card stats-card">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h5 class="card-title text-muted">Sent This Month</h5>
+                      <h2 class="mb-0">156</h2>
+                    </div>
+                    <div class="align-self-center">
+                      <span class="text-success fs-1">
+                        <i class="bi bi-send-check"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <p class="text-muted mb-0"><span class="text-success">+18%</span> from last month</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card stats-card">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h5 class="card-title text-muted">Delivery Rate</h5>
+                      <h2 class="mb-0">94.2%</h2>
+                    </div>
+                    <div class="align-self-center">
+                      <span class="text-info fs-1">
+                        <i class="bi bi-check-circle"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <p class="text-muted mb-0">Excellent performance</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card stats-card">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h5 class="card-title text-muted">Failed</h5>
+                      <h2 class="mb-0">9</h2>
+                    </div>
+                    <div class="align-self-center">
+                      <span class="text-warning fs-1">
+                        <i class="bi bi-exclamation-triangle"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <p class="text-muted mb-0">Requires attention</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Tabs -->
+          <ul class="nav nav-tabs" id="notificationsTab" role="tablist">
+            <li class="nav-item">
+              <button
+                class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#templates"
+                type="button"
+              >
+                <i class="bi bi-file-earmark-text me-1"></i> Templates
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#bulk"
+                type="button"
+              >
+                <i class="bi bi-send me-1"></i> Bulk Notifications
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#history"
+                type="button"
+              >
+                <i class="bi bi-clock-history me-1"></i> Notification History
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content mt-3">
+            <!-- Templates Tab -->
+            <div class="tab-pane fade show active" id="templates">
+              <ul class="nav nav-pills mb-3">
+                <li class="nav-item">
+                  <button
+                    class="nav-link active"
+                    data-bs-toggle="pill"
+                    data-bs-target="#emailTemplates"
+                  >
+                    <i class="bi bi-envelope me-1"></i> Email Templates
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link"
+                    data-bs-toggle="pill"
+                    data-bs-target="#smsTemplates"
+                  >
+                    <i class="bi bi-chat-text me-1"></i> SMS Templates
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <!-- Email Templates -->
+                <div class="tab-pane fade show active" id="emailTemplates">
+                  <div class="card">
+                    <div class="card-header">
+                      <div
+                        class="d-flex justify-content-between align-items-center"
+                      >
+                        <h5 class="mb-0">Email Templates</h5>
+                        <button
+                          class="btn btn-primary"
+                          data-bs-toggle="modal"
+                          data-bs-target="#addEmailTemplate"
+                        >
+                          <i class="bi bi-plus-circle me-1"></i> Add Template
+                        </button>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="row">
+                        <!-- Template Cards -->
+                        <div class="col-md-4 mb-3">
+                          <div class="card template-card h-100">
+                            <div class="card-body">
+                              <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">Welcome Email</h6>
+                                <span class="status-badge status-active">Active</span>
+                              </div>
+                              <p class="card-text text-muted small">Sent to new businesses upon registration</p>
+                              <div class="mb-2">
+                                <span class="badge bg-light text-dark">Onboarding</span>
+                              </div>
+                              <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Last edited: 2 days ago</small>
+                                <div class="btn-group">
+                                  <button class="btn btn-sm btn-outline-primary edit-email-btn"
+                                    data-name="Welcome Email"
+                                    data-category="Onboarding"
+                                    data-subject="Welcome to Amena Hospitality!"
+                                    data-body="<p>Dear {business_name},</p><p>Welcome to Amena Hospitality Rating System!</p>">
+                                    <i class="bi bi-pencil"></i>
+                                  </button>
+                                  <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                          <div class="card template-card h-100">
+                            <div class="card-body">
+                              <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">Payment Reminder</h6>
+                                <span class="status-badge status-active">Active</span>
+                              </div>
+                              <p class="card-text text-muted small">Remind businesses about pending payments</p>
+                              <div class="mb-2">
+                                <span class="badge bg-light text-dark">Payments</span>
+                              </div>
+                              <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Last edited: 1 week ago</small>
+                                <div class="btn-group">
+                                  <button class="btn btn-sm btn-outline-primary edit-email-btn"
+                                    data-name="Payment Reminder"
+                                    data-category="Payments"
+                                    data-subject="Payment Reminder - Amena Hospitality"
+                                    data-body="<p>Dear {business_name},</p><p>This is a reminder about your pending payment.</p>">
+                                    <i class="bi bi-pencil"></i>
+                                  </button>
+                                  <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                          <div class="card template-card h-100">
+                            <div class="card-body">
+                              <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">Rating Update</h6>
+                                <span class="status-badge status-inactive">Inactive</span>
+                              </div>
+                              <p class="card-text text-muted small">Notify businesses about rating changes</p>
+                              <div class="mb-2">
+                                <span class="badge bg-light text-dark">Classification</span>
+                              </div>
+                              <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Last edited: 3 weeks ago</small>
+                                <div class="btn-group">
+                                  <button class="btn btn-sm btn-outline-primary edit-email-btn"
+                                    data-name="Rating Update"
+                                    data-category="Classification"
+                                    data-subject="Your Rating Has Been Updated"
+                                    data-body="<p>Dear {business_name},</p><p>Your hospitality rating has been updated.</p>">
+                                    <i class="bi bi-pencil"></i>
+                                  </button>
+                                  <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SMS Templates -->
+                <div class="tab-pane fade" id="smsTemplates">
+                  <div class="card">
+                    <div class="card-header">
+                      <div
+                        class="d-flex justify-content-between align-items-center"
+                      >
+                        <h5 class="mb-0">SMS Templates</h5>
+                        <button
+                          class="btn btn-primary"
+                          data-bs-toggle="modal"
+                          data-bs-target="#addSMSTemplate"
+                        >
+                          <i class="bi bi-plus-circle me-1"></i> Add Template
+                        </button>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="row">
+                        <!-- SMS Template Cards -->
+                        <div class="col-md-4 mb-3">
+                          <div class="card template-card h-100">
+                            <div class="card-body">
+                              <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">OTP Verification</h6>
+                                <span class="status-badge status-active">Active</span>
+                              </div>
+                              <p class="card-text text-muted small">Your OTP is {otp_code}. Valid for 10 minutes.</p>
+                              <div class="mb-2">
+                                <span class="badge bg-light text-dark">Security</span>
+                                <span class="character-count">42/160</span>
+                              </div>
+                              <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Last edited: 5 days ago</small>
+                                <div class="btn-group">
+                                  <button class="btn btn-sm btn-outline-primary edit-sms-btn"
+                                    data-name="OTP Verification"
+                                    data-category="Security"
+                                    data-message="Your OTP is {otp_code}. Valid for 10 minutes.">
+                                    <i class="bi bi-pencil"></i>
+                                  </button>
+                                  <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                          <div class="card template-card h-100">
+                            <div class="card-body">
+                              <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">Payment Alert</h6>
+                                <span class="status-badge status-active">Active</span>
+                              </div>
+                              <p class="card-text text-muted small">Payment of ₦{amount} received. Thank you!</p>
+                              <div class="mb-2">
+                                <span class="badge bg-light text-dark">Payments</span>
+                                <span class="character-count">52/160</span>
+                              </div>
+                              <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Last edited: 2 weeks ago</small>
+                                <div class="btn-group">
+                                  <button class="btn btn-sm btn-outline-primary edit-sms-btn"
+                                    data-name="Payment Alert"
+                                    data-category="Payments"
+                                    data-message="Payment of ₦{amount} received. Thank you!">
+                                    <i class="bi bi-pencil"></i>
+                                  </button>
+                                  <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bulk Notifications Tab -->
+            <div class="tab-pane fade" id="bulk">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Send Bulk Notifications</h5>
+                </div>
+                <div class="card-body">
+                  <form id="bulkNotificationForm">
+                    <div class="row g-3 mb-4">
+                      <div class="col-md-4">
+                        <label class="form-label">Target Audience</label>
+                        <select class="form-select" id="audienceType">
+                          <option value="">Select Audience</option>
+                          <option value="all">All Businesses</option>
+                          <option value="lga">By LGA</option>
+                          <option value="businessType">By Business Type</option>
+                          <option value="agents">Agents Only</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4" id="lgaField" style="display: none;">
+                        <label class="form-label">Local Government (LGA)</label>
+                        <select class="form-select">
+                          <option value="">Choose LGA</option>
+                          <option>Ikeja</option>
+                          <option>Surulere</option>
+                          <option>Lagos Island</option>
+                          <option>Alimosho</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4" id="businessTypeField" style="display: none;">
+                        <label class="form-label">Business Type</label>
+                        <select class="form-select">
+                          <option value="">Choose Type</option>
+                          <option>Hotel</option>
+                          <option>Restaurant</option>
+                          <option>Lounge</option>
+                          <option>Event Center</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Channel Selector -->
+                    <div class="mb-3">
+                      <label class="form-label">Channel</label>
+                      <select class="form-select" id="channelSelect">
+                        <option value="email">Email</option>
+                        <option value="sms">SMS</option>
+                      </select>
+                    </div>
+
+                    <!-- Template Selector -->
+                    <div class="mb-3">
+                      <label class="form-label">Select Template</label>
+                      <select class="form-select" id="templateSelect">
+                        <option value="">-- Choose a Template --</option>
+                        <option
+                          value="welcome-email"
+                          data-type="email"
+                          data-subject="Welcome to Amena Hospitality!"
+                          data-body="<p>Dear {business_name},</p><p>Welcome to Amena Hospitality Rating System!</p><p>We're excited to have you on board.</p>"
+                        >
+                          Welcome Email (Email)
+                        </option>
+                        <option
+                          value="payment-reminder"
+                          data-type="sms"
+                          data-body="Reminder: Your payment of ₦{amount} is due on {due_date}. Please make payment to avoid service interruption."
+                        >
+                          Payment Reminder (SMS)
+                        </option>
+                        <option
+                          value="rating-update"
+                          data-type="email"
+                          data-subject="Your Rating Has Been Updated"
+                          data-body="<p>Dear {business_name},</p><p>Your hospitality rating has been updated to {rating} stars.</p><p>Thank you for maintaining high standards.</p>"
+                        >
+                          Rating Update (Email)
+                        </option>
+                      </select>
+                    </div>
+
+                    <!-- Dynamic Fields -->
+                    <div id="emailFields">
+                      <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="emailSubject"
+                          placeholder="Enter email subject"
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Body</label>
+                        <div id="emailEditor" style="height: 200px; border: 1px solid #dee2e6; border-radius: 0.375rem;"></div>
+                      </div>
+                      <div class="template-preview">
+                        <h6>Template Variables</h6>
+                        <div class="d-flex flex-wrap gap-1">
+                          <span class="badge bg-info">{business_name}</span>
+                          <span class="badge bg-info">{owner_name}</span>
+                          <span class="badge bg-info">{rating}</span>
+                          <span class="badge bg-info">{amount}</span>
+                          <span class="badge bg-info">{due_date}</span>
+                          <span class="badge bg-info">{lga}</span>
+                        </div>
+                        <small class="text-muted">Use these variables to personalize your messages</small>
+                      </div>
+                    </div>
+
+                    <div id="smsFields" style="display: none;">
+                      <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea
+                          class="form-control"
+                          rows="3"
+                          id="smsBody"
+                          placeholder="Enter SMS message (max 160 characters)"
+                          maxlength="160"
+                        ></textarea>
+                        <div class="character-count mt-1">
+                          <span id="smsCharCount">0</span>/160 characters
+                        </div>
+                      </div>
+                      <div class="template-preview">
+                        <h6>Template Variables</h6>
+                        <div class="d-flex flex-wrap gap-1">
+                          <span class="badge bg-info">{business_name}</span>
+                          <span class="badge bg-info">{owner_name}</span>
+                          <span class="badge bg-info">{amount}</span>
+                          <span class="badge bg-info">{due_date}</span>
+                        </div>
+                        <small class="text-muted">Use these variables to personalize your messages</small>
+                      </div>
+                    </div>
+
+                    <!-- Recipient Count -->
+                    <div class="alert alert-info mt-3">
+                      <i class="bi bi-people me-2"></i>
+                      <strong>Estimated Recipients:</strong> <span id="recipientCount">0</span> businesses
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mb-3">
+                      <button type="button" class="btn btn-success" id="sendNowBtn">
+                        <i class="bi bi-send me-1"></i> Send Now
+                      </button>
+                      <button type="button" class="btn btn-outline-primary ms-2" id="scheduleBtn">
+                        <i class="bi bi-clock me-1"></i> Schedule
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary ms-2" id="previewBtn">
+                        <i class="bi bi-eye me-1"></i> Preview
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notification History Tab -->
+            <div class="tab-pane fade" id="history">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Notification History</h5>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive notification-history">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>Date & Time</th>
+                          <th>Channel</th>
+                          <th>Template</th>
+                          <th>Audience</th>
+                          <th>Recipients</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>2023-12-15 14:30</td>
+                          <td><i class="bi bi-envelope text-primary me-1"></i> Email</td>
+                          <td>Welcome Email</td>
+                          <td><span class="audience-badge">Lagos / All Businesses</span></td>
+                          <td>42</td>
+                          <td><span class="status-badge status-sent">Delivered</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary">
+                              <i class="bi bi-eye"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>2023-12-14 10:15</td>
+                          <td><i class="bi bi-chat-text text-success me-1"></i> SMS</td>
+                          <td>Payment Reminder</td>
+                          <td><span class="audience-badge">Ikeja / Hotels</span></td>
+                          <td>18</td>
+                          <td><span class="status-badge status-sent">Delivered</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary">
+                              <i class="bi bi-eye"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>2023-12-13 16:45</td>
+                          <td><i class="bi bi-envelope text-primary me-1"></i> Email</td>
+                          <td>Rating Update</td>
+                          <td><span class="audience-badge">All Agents</span></td>
+                          <td>24</td>
+                          <td><span class="status-badge status-failed">3 Failed</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary">
+                              <i class="bi bi-eye"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      
+      <!--begin::Footer-->
+      <div id="footer-placeholder"></div>
+      <!--end::Footer-->
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Email Template Modal -->
+    <div
+      class="modal fade"
+      id="addEmailTemplate"
+      tabindex="-1"
+      aria-labelledby="addEmailTemplateLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="addEmailTemplateLabel">
+              <i class="bi bi-envelope-plus me-2"></i>Add Email Template
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="emailTemplateForm">
+              <div class="mb-3">
+                <label for="templateName" class="form-label fw-semibold">
+                  Template Name <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="templateName"
+                  placeholder="e.g., Welcome Email, Payment Confirmation"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="templateCategory" class="form-label fw-semibold">
+                  Category <span class="text-danger">*</span>
+                </label>
+                <select class="form-select" id="templateCategory" required>
+                  <option value="" selected disabled>
+                    Choose a category...
+                  </option>
+                  <option value="classification">Classification</option>
+                  <option value="onboarding">Onboarding</option>
+                  <option value="booking">Booking</option>
+                  <option value="payments">Payments</option>
+                  <option value="security">Security</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="emailSubject" class="form-label fw-semibold">
+                  Email Subject <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="emailSubject"
+                  placeholder="Enter email subject line"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  Email Body <span class="text-danger">*</span>
+                </label>
+                <div
+                  id="quillEditor"
+                  style="
+                    height: 250px;
+                    border: 1px solid #dee2e6;
+                    border-radius: 0.375rem;
+                  "
+                ></div>
+                <small class="text-muted">
+                  <i class="bi bi-info-circle me-1"></i>Use the toolbar to
+                  format your email content
+                </small>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer bg-light">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              <i class="bi bi-x-circle me-1"></i>Cancel
+            </button>
+            <button type="button" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i>Save Template
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add SMS Template Modal -->
+    <div class="modal fade" id="addSMSTemplate" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title">
+              <i class="bi bi-chat-text me-2"></i>Add SMS Template
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Template Name</label>
+              <input type="text" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Category</label>
+              <select class="form-select">
+                <option>Classification</option>
+                <option>Onboarding</option>
+                <option>Booking</option>
+                <option>Payments</option>
+                <option>Security</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">SMS Body</label>
+              <textarea
+                class="form-control"
+                maxlength="160"
+                rows="3"
+                placeholder="Enter your SMS message (max 160 characters)"
+              ></textarea>
+              <div class="character-count mt-1">0/160 characters</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-success">Save Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Email Template Modal -->
+    <div
+      class="modal fade"
+      id="editEmailTemplate"
+      tabindex="-1"
+      aria-labelledby="editEmailTemplateLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-warning text-dark">
+            <h5 class="modal-title" id="editEmailTemplateLabel">
+              <i class="bi bi-pencil-square me-2"></i>Edit Email Template
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editEmailTemplateForm">
+              <div class="mb-3">
+                <label for="editTemplateName" class="form-label fw-semibold">Template Name</label>
+                <input type="text" class="form-control" id="editTemplateName" />
+              </div>
+              <div class="mb-3">
+                <label for="editTemplateCategory" class="form-label fw-semibold">Category</label>
+                <select class="form-select" id="editTemplateCategory">
+                  <option value="classification">Classification</option>
+                  <option value="onboarding">Onboarding</option>
+                  <option value="booking">Booking</option>
+                  <option value="payments">Payments</option>
+                  <option value="security">Security</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="editEmailSubject" class="form-label fw-semibold">Email Subject</label>
+                <input type="text" class="form-control" id="editEmailSubject" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Email Body</label>
+                <div
+                  id="editQuillEditor"
+                  style="
+                    height: 200px;
+                    border: 1px solid #dee2e6;
+                    border-radius: 0.375rem;
+                  "
+                ></div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer bg-light">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button type="button" class="btn btn-warning">
+              Update Template
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit SMS Template Modal -->
+    <div class="modal fade" id="editSMSTemplate" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-warning text-dark">
+            <h5 class="modal-title">
+              <i class="bi bi-pencil-square me-2"></i>Edit SMS Template
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form>
+              <div class="mb-3">
+                <label class="form-label">Template Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editSMSName"
+                  placeholder="Template Name"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="editSMSCategory">
+                  <option value="classification">Classification</option>
+                  <option value="onboarding">Onboarding</option>
+                  <option value="booking">Booking</option>
+                  <option value="payments">Payments</option>
+                  <option value="security">Security</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea
+                  class="form-control"
+                  id="editSMSMessage"
+                  placeholder="Message"
+                  maxlength="160"
+                  rows="3"
+                ></textarea>
+                <div class="character-count mt-1" id="editSMSCharCount">0/160 characters</div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button type="button" class="btn btn-warning">Update Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Send Modal -->
+    <div class="modal fade" id="quickSendModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">
+              <i class="bi bi-send me-2"></i>Quick Send Notification
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Channel</label>
+              <select class="form-select">
+                <option>Email</option>
+                <option>SMS</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Recipient Type</label>
+              <select class="form-select">
+                <option>All Businesses</option>
+                <option>Specific LGA</option>
+                <option>Business Type</option>
+                <option>Agents Only</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" rows="3" placeholder="Enter your message"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-primary">Send Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--end::App Wrapper-->
+
+    <!--begin::Script-->
+    <!-- === inject footer ==== -->
+    <script>
+      fetch("../footer.html")
+        .then((res) => res.text())
+        .then((html) => {
+          document.getElementById("footer-placeholder").innerHTML = html;
+        });
+    </script>
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
+    <script src="./js/adminlte.js"></script>
+    <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
+    <script>
+      const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
+      const Default = {
+        scrollbarTheme: "os-theme-light",
+        scrollbarAutoHide: "leave",
+        scrollbarClickScroll: true,
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+        if (
+          sidebarWrapper &&
+          OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined
+        ) {
+          OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+            scrollbars: {
+              theme: Default.scrollbarTheme,
+              autoHide: Default.scrollbarAutoHide,
+              clickScroll: Default.scrollbarClickScroll,
+            },
+          });
+        }
+        
+        // Initialize communication dashboard
+        initCommunicationDashboard();
+      });
+      
+      function initCommunicationDashboard() {
+        // Initialize Quill editors
+        const quillEditor = new Quill("#quillEditor", { theme: "snow" });
+        const editQuillEditor = new Quill("#editQuillEditor", { theme: "snow" });
+        const emailEditor = new Quill("#emailEditor", { theme: "snow" });
+        
+        // Audience type selector
+        const audienceType = document.getElementById('audienceType');
+        const lgaField = document.getElementById('lgaField');
+        const businessTypeField = document.getElementById('businessTypeField');
+        const recipientCount = document.getElementById('recipientCount');
+        
+        if (audienceType) {
+          audienceType.addEventListener('change', function() {
+            lgaField.style.display = this.value === 'lga' ? 'block' : 'none';
+            businessTypeField.style.display = this.value === 'businessType' ? 'block' : 'none';
+            
+            // Update recipient count based on selection
+            const counts = {
+              'all': 156,
+              'lga': 42,
+              'businessType': 78,
+              'agents': 24
+            };
+            recipientCount.textContent = counts[this.value] || 0;
+          });
+        }
+        
+        // Channel selector functionality
+        const channelSelect = document.getElementById("channelSelect");
+        const templateSelect = document.getElementById("templateSelect");
+        const emailFields = document.getElementById("emailFields");
+        const smsFields = document.getElementById("smsFields");
+        const smsBody = document.getElementById("smsBody");
+        const smsCharCount = document.getElementById("smsCharCount");
+        const emailSubject = document.getElementById("emailSubject");
+
+        function toggleChannelFields() {
+          if (channelSelect.value === "email") {
+            emailFields.style.display = "block";
+            smsFields.style.display = "none";
+          } else {
+            smsFields.style.display = "block";
+            emailFields.style.display = "none";
+          }
+        }
+
+        function loadTemplate() {
+          const selected = templateSelect.options[templateSelect.selectedIndex];
+          const type = selected.getAttribute("data-type");
+
+          if (type === "email") {
+            emailSubject.value = selected.getAttribute("data-subject") || "";
+            emailEditor.root.innerHTML = selected.getAttribute("data-body") || "";
+          } else if (type === "sms") {
+            smsBody.value = selected.getAttribute("data-body") || "";
+            updateSMSCharCount();
+          }
+        }
+        
+        function updateSMSCharCount() {
+          const count = smsBody.value.length;
+          smsCharCount.textContent = count;
+          if (count > 140) {
+            smsCharCount.classList.add('warning');
+          } else {
+            smsCharCount.classList.remove('warning');
+          }
+        }
+
+        channelSelect.addEventListener("change", toggleChannelFields);
+        templateSelect.addEventListener("change", loadTemplate);
+        smsBody.addEventListener("input", updateSMSCharCount);
+
+        toggleChannelFields();
+        
+        // Edit email template functionality
+        document.querySelectorAll('.edit-email-btn').forEach(button => {
+          button.addEventListener('click', function() {
+            const name = this.getAttribute('data-name');
+            const category = this.getAttribute('data-category');
+            const subject = this.getAttribute('data-subject');
+            const body = this.getAttribute('data-body');
+
+            document.getElementById('editTemplateName').value = name;
+            document.getElementById('editTemplateCategory').value = category;
+            document.getElementById('editEmailSubject').value = subject;
+            editQuillEditor.root.innerHTML = body;
+
+            const modal = new bootstrap.Modal(document.getElementById('editEmailTemplate'));
+            modal.show();
+          });
+        });
+        
+        // Edit SMS template functionality
+        document.querySelectorAll('.edit-sms-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('editSMSName').value = btn.dataset.name;
+            document.getElementById('editSMSCategory').value = btn.dataset.category;
+            document.getElementById('editSMSMessage').value = btn.dataset.message;
+            document.getElementById('editSMSCharCount').textContent = btn.dataset.message.length + '/160 characters';
+            
+            const modal = new bootstrap.Modal(document.getElementById('editSMSTemplate'));
+            modal.show();
+          });
+        });
+        
+        // Form submission handlers
+        document.getElementById('sendNowBtn').addEventListener('click', function() {
+          alert('Notification would be sent to selected recipients');
+        });
+        
+        document.getElementById('scheduleBtn').addEventListener('click', function() {
+          alert('Schedule notification functionality would open');
+        });
+        
+        document.getElementById('previewBtn').addEventListener('click', function() {
+          alert('Preview functionality would open');
+        });
+      }
+    </script>
+    <!--end::OverlayScrollbars Configure-->
+    <!-- Image path runtime fix -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Find the link tag for the main AdminLTE CSS file.
+        const cssLink = document.querySelector(
+          'link[href*="css/adminlte.css"]'
+        );
+        if (!cssLink) {
+          return; // Exit if the link isn't found
+        }
+        // Extract the base path from the CSS href.
+        // e.g., from "../css/adminlte.css", we get "../"
+        // e.g., from "./css/adminlte.css", we get "./"
+        const cssHref = cssLink.getAttribute("href");
+        const deploymentPath = cssHref.slice(
+          0,
+          cssHref.indexOf("css/adminlte.css")
+        );
+        // Find all images with absolute paths and fix them.
+        document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
+          const originalSrc = img.getAttribute("src");
+          if (originalSrc) {
+            const relativeSrc = originalSrc.slice(1); // Remove leading '/'
+            img.src = deploymentPath + relativeSrc;
+          }
+        });
+      });
+    </script>
+
+    <script src="../js/subadmin-sidebar-component.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+    <!--end::Script-->
+  </body>
+  <!--end::Body-->
+</html>

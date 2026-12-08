@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!--begin::Head-->
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | Approval Queue</title>
+    <!--begin::Accessibility Meta Tags-->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#007bff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1a1a1a"
+      media="(prefers-color-scheme: dark)"
+    />
+    <!--end::Accessibility Meta Tags-->
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="Amena: Hospitality Rating | Approval Queue" />
+    <meta name="author" content="EdricTech" />
+    <meta
+      name="description"
+      content="Ameena Hospital Rating application is a software application that enables the classification of hotels nation wide enabling creation of sub-admins for each state and assigned Agents"
+    />
+    <!--end::Primary Meta Tags-->
+    <!--begin::Accessibility Features-->
+    <!-- Skip links will be dynamically added by accessibility.js -->
+    <meta name="supported-color-schemes" content="light dark" />
+    <link rel="preload" href="./css/adminlte.css" as="style" />
+    <!--end::Accessibility Features-->
+    <!--begin::Fonts-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+      integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q="
+      crossorigin="anonymous"
+      media="print"
+      onload="this.media='all'"
+    />
+    <!--end::Fonts-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(OverlayScrollbars)-->
+    <!--begin::Third Party Plugin(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(Bootstrap Icons)-->
+    <!--begin::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    <!--end::Required Plugin(AdminLTE)-->
+    
+    <style>
+      :root {
+        --primary-color: #007bff;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+      }
+      
+      .stats-card {
+        text-align: center;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        background: white;
+      }
+      
+      .stats-card .stats-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        opacity: 0.8;
+      }
+      
+      .stats-card .stats-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      
+      .stats-card .stats-label {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+      }
+      
+      .search-box {
+        position: relative;
+        max-width: 300px;
+      }
+      
+      .search-box .form-control {
+        padding-left: 40px;
+      }
+      
+      .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--secondary-color);
+      }
+      
+      .table-wrapper {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        margin-bottom: 30px;
+      }
+      
+      .action-btn {
+        border: none;
+        background: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.2s;
+      }
+      
+      .action-btn.text-danger:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+      }
+      
+      .action-btn.text-primary:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+      }
+      
+      .action-btn.text-warning:hover {
+        background-color: rgba(255, 193, 7, 0.1);
+      }
+      
+      .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      
+      .badge-pending {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #856404;
+      }
+      
+      .badge-auto-approved {
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #0c5460;
+      }
+      
+      .badge-approved {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #155724;
+      }
+      
+      .badge-rejected {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #721c24;
+      }
+      
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+      }
+      
+      .empty-state i {
+        font-size: 4rem;
+        color: #dee2e6;
+        margin-bottom: 20px;
+      }
+      
+      .empty-state p {
+        color: #6c757d;
+        font-size: 1.1rem;
+      }
+      
+      .pagination-sm .page-link {
+        font-size: 0.875rem;
+        padding: 0.25rem 0.5rem;
+      }
+      
+      .table th {
+        border-top: none;
+        font-weight: 600;
+        color: var(--secondary-color);
+        background-color: rgba(0, 0, 0, 0.02);
+      }
+      
+      .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      
+      .star-rating {
+        color: #ffc107;
+        font-size: 1.1rem;
+      }
+      
+      .business-name {
+        font-weight: 600;
+        color: var(--dark-color);
+      }
+      
+      .location-text {
+        font-size: 0.875rem;
+        color: var(--secondary-color);
+      }
+      
+      .agent-name {
+        font-size: 0.875rem;
+        color: var(--secondary-color);
+      }
+      
+      .form-check-input:checked {
+        background-color: var(--success-color);
+        border-color: var(--success-color);
+      }
+      
+      .form-check-input:focus {
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+      }
+      
+      .toggle-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <!--end::Head-->
+  <!--begin::Body-->
+  <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
+    <!--begin::App Wrapper-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <div class="container-fluid">
+          <!--begin::Start Navbar Links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-lte-toggle="sidebar"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Home</a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Contact</a>
+            </li>
+          </ul>
+          <!--end::Start Navbar Links-->
+          <!--begin::End Navbar Links-->
+          <ul class="navbar-nav ms-auto">
+            <!--begin::Navbar Search-->
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-widget="navbar-search"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-search"></i>
+              </a>
+            </li>
+            <!--end::Navbar Search-->
+            <!--begin::Messages Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-chat-text"></i>
+                <span class="navbar-badge badge text-bg-danger">3</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <a href="#" class="dropdown-item">
+                  <!--begin::Message-->
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="/assets/img/user1-128x128.jpg"
+                        alt="User Avatar"
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <h3 class="dropdown-item-title">
+                        Brad Diesel
+                        <span class="float-end fs-7 text-danger"
+                          ><i class="bi bi-star-fill"></i
+                        ></span>
+                      </h3>
+                      <p class="fs-7">Call me whenever you can...</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                  <!--end::Message-->
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer"
+                  >See All Messages</a
+                >
+              </div>
+            </li>
+            <!--end::Messages Dropdown Menu-->
+            <!--begin::Notifications Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-bell-fill"></i>
+                <span class="navbar-badge badge text-bg-warning">15</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <span class="dropdown-item dropdown-header"
+                  >15 Notifications</span
+                >
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-envelope me-2"></i> 4 new messages
+                  <span class="float-end text-secondary fs-7">3 mins</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer">
+                  See All Notifications
+                </a>
+              </div>
+            </li>
+            <!--end::Notifications Dropdown Menu-->
+            <!--begin::Fullscreen Toggle-->
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i
+                  data-lte-icon="minimize"
+                  class="bi bi-fullscreen-exit"
+                  style="display: none"
+                ></i>
+              </a>
+            </li>
+            <!--end::Fullscreen Toggle-->
+            <!--begin::User Menu Dropdown-->
+            <li class="nav-item dropdown user-menu">
+              <a
+                href="#"
+                class="nav-link dropdown-toggle"
+                data-bs-toggle="dropdown"
+              >
+                <img
+                  src="/assets/img/user2-160x160.jpg"
+                  class="user-image rounded-circle shadow"
+                  alt="User Image"
+                />
+                <span class="d-none d-md-inline">Super Admin</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <!--begin::User Image-->
+                <li class="user-header text-bg-primary">
+                  <img
+                    src="/assets/img/user2-160x160.jpg"
+                    class="rounded-circle shadow"
+                    alt="User Image"
+                  />
+                  <p>
+                    Super Admin - Hotel Classification
+                    <small>Member since Nov. 2023</small>
+                  </p>
+                </li>
+                <!--end::User Image-->
+                <!--begin::Menu Body-->
+                <li class="user-body">
+                  <!--begin::Row-->
+                  <div class="row">
+                    <div class="col-4 text-center">
+                      <a href="#">Hotels</a>
+                    </div>
+                    <div class="col-4 text-center"><a href="#">Agents</a></div>
+                    <div class="col-4 text-center"><a href="#">States</a></div>
+                  </div>
+                  <!--end::Row-->
+                </li>
+                <!--end::Menu Body-->
+                <!--begin::Menu Footer-->
+                <li class="user-footer">
+                  <a href="#" class="btn btn-default btn-flat">Profile</a>
+                  <a href="#" class="btn btn-default btn-flat float-end"
+                    >Sign out</a
+                  >
+                </li>
+                <!--end::Menu Footer-->
+              </ul>
+            </li>
+            <!--end::User Menu Dropdown-->
+          </ul>
+          <!--end::End Navbar Links-->
+        </div>
+        <!--end::Container-->
+      </nav>
+      <!--end::Header-->
+      <!--begin::Sidebar-->
+      <!-- Sidebar will be injected here -->
+      <!--end::Sidebar-->
+      <!--begin::App Main-->
+      <main class="container-fluid py-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="fw-bold mb-1">Service Submissions (Approval Queue)</h2>
+            <p class="text-muted mb-0">Review and approve new service submissions from agents</p>
+          </div>
+          <div>
+            <button class="btn btn-success me-2">
+              <i class="bi bi-file-earmark-excel me-1"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-warning">
+                <i class="bi bi-clock"></i>
+              </div>
+              <div class="stats-value" id="pendingSubmissions">24</div>
+              <div class="stats-label">Pending Review</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-info">
+                <i class="bi bi-check-circle"></i>
+              </div>
+              <div class="stats-value" id="autoApproved">12</div>
+              <div class="stats-label">Auto-Approved</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-success">
+                <i class="bi bi-check2-all"></i>
+              </div>
+              <div class="stats-value" id="approvedToday">8</div>
+              <div class="stats-label">Approved Today</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-danger">
+                <i class="bi bi-x-circle"></i>
+              </div>
+              <div class="stats-value" id="rejectedToday">4</div>
+              <div class="stats-label">Rejected Today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle Controls -->
+        <div class="toggle-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+              <div class="form-check form-switch d-inline-block me-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="autoApproveToggle"
+                  checked
+                />
+                <label
+                  class="form-check-label fw-semibold"
+                  for="autoApproveToggle"
+                >
+                  Auto-Approve New Submissions
+                </label>
+              </div>
+            </div>
+            <div class="text-muted">
+              <small>When enabled, submissions with 4+ stars will be automatically approved</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="table-wrapper mb-4">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control" id="searchInput" placeholder="Search submissions...">
+              </div>
+            </div>
+            <div class="col-md-2">
+              <select id="stateFilter" class="form-select">
+                <option value="all" selected>All States</option>
+                <option value="Lagos">Lagos</option>
+                <option value="Abuja">Abuja</option>
+                <option value="Kano">Kano</option>
+                <option value="Edo">Edo</option>
+                <option value="Rivers">Rivers</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="categoryFilter" class="form-select">
+                <option value="all" selected>All Categories</option>
+                <option value="Hotel">Hotels</option>
+                <option value="Restaurant">Restaurants</option>
+                <option value="Bar">Bars</option>
+                <option value="Lounge">Lounges</option>
+                <option value="Event Center">Event Centers</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="statusFilter" class="form-select">
+                <option value="all" selected>All Status</option>
+                <option value="pending">Pending</option>
+                <option value="auto-approved">Auto-Approved</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="agentFilter" class="form-select">
+                <option value="all" selected>All Agents</option>
+                <option value="John Doe">John Doe</option>
+                <option value="Mary Jane">Mary Jane</option>
+                <option value="David Smith">David Smith</option>
+                <option value="Sarah Wilson">Sarah Wilson</option>
+              </select>
+            </div>
+            <div class="col-md-1 text-end">
+              <button type="button" class="btn btn-outline-secondary" id="resetFilters">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-wrapper">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle" id="submissionsTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Business Name</th>
+                  <th>Submitted By</th>
+                  <th>State / LGA</th>
+                  <th>Date Submitted</th>
+                  <th>Rating</th>
+                  <th>Status</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="submissionsTableBody">
+                <!-- Table rows will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Empty State -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-check2-circle"></i>
+            <h4>No Submissions Found</h4>
+            <p>There are no submissions matching your criteria.</p>
+          </div>
+          
+          <!-- Table Footer -->
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted" id="tableInfo">Showing 0 of 0 entries</div>
+            <nav>
+              <ul class="pagination pagination-sm mb-0" id="pagination">
+                <!-- Pagination will be generated by JavaScript -->
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+
+      <!--end::App Main-->
+      <!--begin::Footer-->
+      <div id="footer-placeholder"></div>
+      <!--end::Footer-->
+    </div>
+    <!--end::App Wrapper-->
+
+    <!--begin::Script-->
+    <script>
+      // Sample data for demonstration
+      const submissionsData = [
+        { id: 1, name: "Emerald Suites", agent: "John Doe", state: "Kano", lga: "Tarauni", date: "2025-09-13", rating: 3, status: "pending", category: "Hotel" },
+        { id: 2, name: "Sunrise Restaurant", agent: "Mary Jane", state: "Lagos", lga: "Surulere", date: "2025-09-12", rating: 4, status: "auto-approved", category: "Restaurant" },
+        { id: 3, name: "Ocean View Hotel", agent: "David Smith", state: "Lagos", lga: "Victoria Island", date: "2025-09-14", rating: 5, status: "auto-approved", category: "Hotel" },
+        { id: 4, name: "City Bar", agent: "Sarah Wilson", state: "Abuja", lga: "Garki", date: "2025-09-11", rating: 2, status: "pending", category: "Bar" },
+        { id: 5, name: "Royal Event Center", agent: "John Doe", state: "Edo", lga: "Benin City", date: "2025-09-10", rating: 4, status: "approved", category: "Event Center" },
+        { id: 6, name: "Palm Resort", agent: "David Smith", state: "Rivers", lga: "Port Harcourt", date: "2025-09-09", rating: 3, status: "pending", category: "Hotel" },
+        { id: 7, name: "Moonlight Lounge", agent: "Mary Jane", state: "Lagos", lga: "Lekki", date: "2025-09-15", rating: 4, status: "auto-approved", category: "Lounge" },
+        { id: 8, name: "Sky Restaurant", agent: "Sarah Wilson", state: "Kano", lga: "Nassarawa", date: "2025-09-08", rating: 5, status: "approved", category: "Restaurant" },
+        { id: 9, name: "Harbor View Hotel", agent: "John Doe", state: "Lagos", lga: "Ikeja", date: "2025-09-07", rating: 2, status: "rejected", category: "Hotel" },
+        { id: 10, name: "Urban Bistro", agent: "David Smith", state: "Abuja", lga: "Wuse", date: "2025-09-16", rating: 3, status: "pending", category: "Restaurant" },
+        { id: 11, name: "Starlight Bar", agent: "Mary Jane", state: "Edo", lga: "Benin City", date: "2025-09-06", rating: 4, status: "auto-approved", category: "Bar" },
+        { id: 12, name: "Crystal Event Center", agent: "Sarah Wilson", state: "Rivers", lga: "Bonny", date: "2025-09-17", rating: 5, status: "approved", category: "Event Center" },
+        { id: 13, name: "Blue Bay Resort", agent: "John Doe", state: "Lagos", lga: "Eti-Osa", date: "2025-09-05", rating: 1, status: "rejected", category: "Hotel" },
+        { id: 14, name: "Spice Kitchen", agent: "David Smith", state: "Kano", lga: "Fagge", date: "2025-09-18", rating: 4, status: "auto-approved", category: "Restaurant" },
+        { id: 15, name: "Grand Plaza Lounge", agent: "Mary Jane", state: "Abuja", lga: "Maitama", date: "2025-09-04", rating: 3, status: "pending", category: "Lounge" }
+      ];
+
+      // DOM Elements
+      const submissionsTableBody = document.getElementById('submissionsTableBody');
+      const searchInput = document.getElementById('searchInput');
+      const stateFilter = document.getElementById('stateFilter');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const statusFilter = document.getElementById('statusFilter');
+      const agentFilter = document.getElementById('agentFilter');
+      const resetFiltersBtn = document.getElementById('resetFilters');
+      const autoApproveToggle = document.getElementById('autoApproveToggle');
+      const emptyState = document.getElementById('emptyState');
+      const tableInfo = document.getElementById('tableInfo');
+      const pagination = document.getElementById('pagination');
+      
+      // State variables
+      let currentPage = 1;
+      const itemsPerPage = 10;
+
+      // Initialize the page
+      document.addEventListener('DOMContentLoaded', function() {
+        renderSubmissionsTable();
+        setupEventListeners();
+        updateStats();
+      });
+
+      // Setup event listeners
+      function setupEventListeners() {
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+          currentPage = 1;
+          renderSubmissionsTable();
+        });
+        
+        // Filter functionality
+        stateFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderSubmissionsTable();
+        });
+        
+        categoryFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderSubmissionsTable();
+        });
+        
+        statusFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderSubmissionsTable();
+        });
+        
+        agentFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderSubmissionsTable();
+        });
+        
+        // Reset filters
+        resetFiltersBtn.addEventListener('click', function() {
+          searchInput.value = '';
+          stateFilter.value = 'all';
+          categoryFilter.value = 'all';
+          statusFilter.value = 'all';
+          agentFilter.value = 'all';
+          currentPage = 1;
+          renderSubmissionsTable();
+        });
+        
+        // Auto-approve toggle
+        autoApproveToggle.addEventListener('change', function() {
+          const isEnabled = this.checked;
+          // In a real application, this would save the setting to a backend
+          alert(`Auto-approve ${isEnabled ? 'enabled' : 'disabled'}. Submissions with 4+ stars will ${isEnabled ? 'be automatically approved' : 'require manual approval'}.`);
+        });
+      }
+
+      // Render submissions table
+      function renderSubmissionsTable() {
+        const filteredData = filterSubmissions();
+        const paginatedData = paginateData(filteredData);
+        
+        submissionsTableBody.innerHTML = '';
+        
+        if (paginatedData.length === 0) {
+          document.getElementById('submissionsTable').classList.add('d-none');
+          emptyState.classList.remove('d-none');
+          tableInfo.textContent = 'Showing 0 of 0 entries';
+          pagination.innerHTML = '';
+          return;
+        }
+        
+        document.getElementById('submissionsTable').classList.remove('d-none');
+        emptyState.classList.add('d-none');
+        
+        paginatedData.forEach(submission => {
+          const row = document.createElement('tr');
+          
+          // Generate star rating
+          const stars = generateStarRating(submission.rating);
+          
+          // Determine status badge
+          let statusBadge = '';
+          if (submission.status === 'pending') {
+            statusBadge = '<span class="badge-status badge-pending">Pending</span>';
+          } else if (submission.status === 'auto-approved') {
+            statusBadge = '<span class="badge-status badge-auto-approved">Auto-Approved</span>';
+          } else if (submission.status === 'approved') {
+            statusBadge = '<span class="badge-status badge-approved">Approved</span>';
+          } else {
+            statusBadge = '<span class="badge-status badge-rejected">Rejected</span>';
+          }
+          
+          // Format date
+          const formattedDate = formatDate(submission.date);
+          
+          // Determine action buttons based on status
+          let actionButtons = '';
+          if (submission.status === 'pending') {
+            actionButtons = `
+              <button class="btn btn-sm btn-primary me-1 view-details" data-id="${submission.id}">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button class="btn btn-sm btn-success me-1 approve-submission" data-id="${submission.id}">
+                <i class="bi bi-check2"></i>
+              </button>
+              <button class="btn btn-sm btn-danger me-1 reject-submission" data-id="${submission.id}">
+                <i class="bi bi-x-circle"></i>
+              </button>
+              <button class="btn btn-sm btn-secondary request-edit" data-id="${submission.id}">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            `;
+          } else if (submission.status === 'auto-approved') {
+            actionButtons = `
+              <button class="btn btn-sm btn-primary me-1 view-details" data-id="${submission.id}">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button class="btn btn-sm btn-success me-1" disabled>
+                <i class="bi bi-check2"></i>
+              </button>
+              <button class="btn btn-sm btn-danger me-1 reject-submission" data-id="${submission.id}">
+                <i class="bi bi-x-circle"></i>
+              </button>
+              <button class="btn btn-sm btn-secondary request-edit" data-id="${submission.id}">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            `;
+          } else {
+            actionButtons = `
+              <button class="btn btn-sm btn-primary me-1 view-details" data-id="${submission.id}">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" disabled>
+                <i class="bi bi-check2"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" disabled>
+                <i class="bi bi-x-circle"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" disabled>
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            `;
+          }
+          
+          row.innerHTML = `
+            <td>
+              <div class="business-name">${submission.name}</div>
+              <div class="location-text">${submission.category}</div>
+            </td>
+            <td>
+              <div class="agent-name">${submission.agent}</div>
+            </td>
+            <td>
+              <div>${submission.state}</div>
+              <div class="location-text">→ ${submission.lga}</div>
+            </td>
+            <td>${formattedDate}</td>
+            <td>
+              <span class="star-rating">${stars}</span>
+            </td>
+            <td>${statusBadge}</td>
+            <td class="text-center">
+              ${actionButtons}
+            </td>
+          `;
+          submissionsTableBody.appendChild(row);
+        });
+        
+        // Add event listeners to action buttons
+        document.querySelectorAll('.view-details').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const submissionId = parseInt(this.getAttribute('data-id'));
+            viewSubmissionDetails(submissionId);
+          });
+        });
+        
+        document.querySelectorAll('.approve-submission').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const submissionId = parseInt(this.getAttribute('data-id'));
+            approveSubmission(submissionId);
+          });
+        });
+        
+        document.querySelectorAll('.reject-submission').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const submissionId = parseInt(this.getAttribute('data-id'));
+            rejectSubmission(submissionId);
+          });
+        });
+        
+        document.querySelectorAll('.request-edit').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const submissionId = parseInt(this.getAttribute('data-id'));
+            requestEdit(submissionId);
+          });
+        });
+        
+        // Update table info and pagination
+        updateTableInfo(filteredData.length);
+        renderPagination(filteredData.length);
+      }
+
+      // Filter submissions based on search and filter criteria
+      function filterSubmissions() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const stateValue = stateFilter.value;
+        const categoryValue = categoryFilter.value;
+        const statusValue = statusFilter.value;
+        const agentValue = agentFilter.value;
+        
+        return submissionsData.filter(submission => {
+          // Search filter
+          const matchesSearch = submission.name.toLowerCase().includes(searchTerm) ||
+                               submission.agent.toLowerCase().includes(searchTerm) ||
+                               submission.state.toLowerCase().includes(searchTerm) ||
+                               submission.lga.toLowerCase().includes(searchTerm);
+          
+          // State filter
+          const matchesState = stateValue === 'all' || submission.state === stateValue;
+          
+          // Category filter
+          const matchesCategory = categoryValue === 'all' || submission.category === categoryValue;
+          
+          // Status filter
+          const matchesStatus = statusValue === 'all' || submission.status === statusValue;
+          
+          // Agent filter
+          const matchesAgent = agentValue === 'all' || submission.agent === agentValue;
+          
+          return matchesSearch && matchesState && matchesCategory && matchesStatus && matchesAgent;
+        });
+      }
+
+      // Paginate data
+      function paginateData(data) {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return data.slice(startIndex, startIndex + itemsPerPage);
+      }
+
+      // Render pagination
+      function renderPagination(totalItems) {
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        
+        if (totalPages <= 1) {
+          pagination.innerHTML = '';
+          return;
+        }
+        
+        let paginationHTML = '';
+        
+        // Previous button
+        paginationHTML += `
+          <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a>
+          </li>
+        `;
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            paginationHTML += `
+              <li class="page-item ${i === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" data-page="${i}">${i}</a>
+              </li>
+            `;
+          } else if (i === currentPage - 2 || i === currentPage + 2) {
+            paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+          }
+        }
+        
+        // Next button
+        paginationHTML += `
+          <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" data-page="${currentPage + 1}">Next</a>
+          </li>
+        `;
+        
+        pagination.innerHTML = paginationHTML;
+        
+        // Add event listeners to pagination links
+        pagination.querySelectorAll('.page-link').forEach(link => {
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!this.parentElement.classList.contains('disabled')) {
+              currentPage = parseInt(this.getAttribute('data-page'));
+              renderSubmissionsTable();
+            }
+          });
+        });
+      }
+
+      // Update table information
+      function updateTableInfo(totalItems) {
+        const start = (currentPage - 1) * itemsPerPage + 1;
+        const end = Math.min(currentPage * itemsPerPage, totalItems);
+        tableInfo.textContent = `Showing ${start} to ${end} of ${totalItems} entries`;
+      }
+
+      // Generate star rating HTML
+      function generateStarRating(rating) {
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+          if (i <= rating) {
+            stars += '<i class="bi bi-star-fill"></i>';
+          } else {
+            stars += '<i class="bi bi-star"></i>';
+          }
+        }
+        return stars;
+      }
+
+      // Format date
+      function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString('en-US', options);
+      }
+
+      // View submission details
+      function viewSubmissionDetails(submissionId) {
+        const submission = submissionsData.find(s => s.id === submissionId);
+        if (submission) {
+          alert(`Viewing details for: ${submission.name}\n\nAgent: ${submission.agent}\nLocation: ${submission.state} → ${submission.lga}\nCategory: ${submission.category}\nRating: ${submission.rating} stars\nStatus: ${submission.status}\nSubmitted: ${formatDate(submission.date)}`);
+        }
+      }
+
+      // Approve submission
+      function approveSubmission(submissionId) {
+        const submissionIndex = submissionsData.findIndex(s => s.id === submissionId);
+        if (submissionIndex !== -1) {
+          submissionsData[submissionIndex].status = 'approved';
+          renderSubmissionsTable();
+          updateStats();
+          alert(`Submission "${submissionsData[submissionIndex].name}" has been approved.`);
+        }
+      }
+
+      // Reject submission
+      function rejectSubmission(submissionId) {
+        const submissionIndex = submissionsData.findIndex(s => s.id === submissionId);
+        if (submissionIndex !== -1) {
+          submissionsData[submissionIndex].status = 'rejected';
+          renderSubmissionsTable();
+          updateStats();
+          alert(`Submission "${submissionsData[submissionIndex].name}" has been rejected.`);
+        }
+      }
+
+      // Request edit
+      function requestEdit(submissionId) {
+        const submission = submissionsData.find(s => s.id === submissionId);
+        if (submission) {
+          alert(`Edit request sent to agent for: ${submission.name}\n\nThe agent will be notified to review and update the submission details.`);
+        }
+      }
+
+      // Update stats cards
+      function updateStats() {
+        const pendingSubmissions = submissionsData.filter(s => s.status === 'pending').length;
+        const autoApproved = submissionsData.filter(s => s.status === 'auto-approved').length;
+        const approvedToday = submissionsData.filter(s => s.status === 'approved').length;
+        const rejectedToday = submissionsData.filter(s => s.status === 'rejected').length;
+        
+        document.getElementById('pendingSubmissions').textContent = pendingSubmissions;
+        document.getElementById('autoApproved').textContent = autoApproved;
+        document.getElementById('approvedToday').textContent = approvedToday;
+        document.getElementById('rejectedToday').textContent = rejectedToday;
+      }
+    </script>
+
+    <!-- === inject footer ==== -->
+    <script>
+      fetch("/footer.html")
+        .then((res) => res.text())
+        .then((html) => {
+          document.getElementById("footer-placeholder").innerHTML = html;
+        });
+    </script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
+    <script src="./js/adminlte.js"></script>
+    <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
+    <script>
+      const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
+      const Default = {
+        scrollbarTheme: "os-theme-light",
+        scrollbarAutoHide: "leave",
+        scrollbarClickScroll: true,
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+        if (
+          sidebarWrapper &&
+          OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined
+        ) {
+          OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+            scrollbars: {
+              theme: Default.scrollbarTheme,
+              autoHide: Default.scrollbarAutoHide,
+              clickScroll: Default.scrollbarClickScroll,
+            },
+          });
+        }
+      });
+    </script>
+    <!--end::OverlayScrollbars Configure-->
+    <!-- Image path runtime fix -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Find the link tag for the main AdminLTE CSS file.
+        const cssLink = document.querySelector(
+          'link[href*="css/adminlte.css"]'
+        );
+        if (!cssLink) {
+          return; // Exit if the link isn't found
+        }
+        // Extract the base path from the CSS href.
+        // e.g., from "../css/adminlte.css", we get "../"
+        // e.g., from "./css/adminlte.css", we get "./"
+        const cssHref = cssLink.getAttribute("href");
+        const deploymentPath = cssHref.slice(
+          0,
+          cssHref.indexOf("css/adminlte.css")
+        );
+        // Find all images with absolute paths and fix them.
+        document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
+          const originalSrc = img.getAttribute("src");
+          if (originalSrc) {
+            const relativeSrc = originalSrc.slice(1); // Remove leading '/'
+            img.src = deploymentPath + relativeSrc;
+          }
+        });
+      });
+    </script>
+    
+    <script src="./js/sidebar-component.js"></script>
+    <!--end::Script-->
+  </body>
+  <!--end::Body-->
+</html>

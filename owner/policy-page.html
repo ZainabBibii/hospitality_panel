@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | Policy & Terms</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+    
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Amena: Hospitality Rating | Policy & Terms" />
+    <meta name="author" content="EdricTech" />
+    <meta name="description" content="Ameena Hospital Rating application is a software application that enables the classification of hotels nation wide enabling creation of sub-admins for each state and assigned Agents" />
+    
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q=" crossorigin="anonymous" media="print" onload="this.media='all'" />
+    
+    <!-- Third Party Plugins -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css" integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0=" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css" integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4=" crossorigin="anonymous" />
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+
+    <!-- Required Plugin(AdminLTE) -->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .app-content-header {
+            background: linear-gradient(135deg, #1173d4 0%, #0d5cb6 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .app-content-header h3 {
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        
+        .card-header h5 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #1173d4;
+            background-color: transparent;
+            border-bottom: 3px solid #1173d4;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1173d4;
+            box-shadow: 0 0 0 0.2rem rgba(17, 115, 212, 0.25);
+        }
+        
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+        }
+        
+        .btn-primary {
+            background-color: #1173d4;
+            border-color: #1173d4;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0d5cb6;
+            border-color: #0d5cb6;
+        }
+        
+        .editor-container {
+            height: 300px;
+            background: #fff;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .editor-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+        
+        .settings-section h6 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .settings-saved-alert {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            min-width: 300px;
+        }
+        
+        .policy-preview {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .preview-header {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #1173d4;
+            padding-bottom: 0.5rem;
+        }
+        
+        .version-badge {
+            background-color: #e3f2fd;
+            color: #1173d4;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .last-updated {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+        <!-- Header -->
+        <nav class="app-header navbar navbar-expand bg-body">
+            <div class="container-fluid">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                            <i class="bi bi-list"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a href="#" class="nav-link">Home</a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a href="#" class="nav-link">Contact</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+                            <i class="bi bi-search"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                            <i class="bi bi-chat-text"></i>
+                            <span class="navbar-badge badge text-bg-danger">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                            <i class="bi bi-bell-fill"></i>
+                            <span class="navbar-badge badge text-bg-warning">15</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                            <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                            <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown user-menu">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img src="/assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="User Image" />
+                            <span class="d-none d-md-inline">Super Admin</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Sidebar will be injected here by sidebar-component.js -->
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <h3 class="mb-0">Policy & Terms Management</h3>
+                            <p class="mb-0 opacity-75">Manage application policies, terms, and legal documents</p>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <div class="btn-group">
+                                <button class="btn btn-light" id="exportAllBtn">
+                                    <i class="bi bi-download me-1"></i> Export All
+                                </button>
+                                <button class="btn btn-light" id="previewAllBtn">
+                                    <i class="bi bi-eye me-1"></i> Preview All
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-content">
+                <div class="container-fluid">
+                    <!-- Settings Tabs -->
+                    <ul class="nav nav-tabs" id="policyTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#privacy" type="button">
+                                <i class="bi bi-shield-lock me-1"></i> Privacy Policy
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#terms" type="button">
+                                <i class="bi bi-file-text me-1"></i> Terms & Conditions
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cookies" type="button">
+                                <i class="bi bi-cookie me-1"></i> Cookie Policy
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#refund" type="button">
+                                <i class="bi bi-arrow-left-right me-1"></i> Refund Policy
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content mt-4">
+                        <!-- Privacy Policy Tab -->
+                        <div class="tab-pane fade show active" id="privacy">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Privacy Policy</h5>
+                                        <div class="d-flex align-items-center">
+                                            <span class="version-badge me-3">Version 2.1</span>
+                                            <span class="last-updated">Last updated: 2024-01-15</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form class="policy-form" data-policy="privacy">
+                                        <div class="settings-section">
+                                            <h6>Policy Configuration</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="privacyVersion" class="form-label">Version</label>
+                                                        <input type="text" class="form-control" id="privacyVersion" 
+                                                               value="2.1" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="privacyEffectiveDate" class="form-label">Effective Date</label>
+                                                        <input type="date" class="form-control" id="privacyEffectiveDate" 
+                                                               value="2024-01-15" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="privacyActive" checked>
+                                                    <label class="form-check-label" for="privacyActive">
+                                                        Active Policy
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Policy Content</h6>
+                                            <div class="editor-header">
+                                                <label class="form-label">Privacy Policy Content</label>
+                                                <div class="editor-actions">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewPrivacy">
+                                                        <i class="bi bi-eye me-1"></i> Preview
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="importPrivacy">
+                                                        <i class="bi bi-upload me-1"></i> Import
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="privacyEditor" class="editor-container"></div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="reset" class="btn btn-secondary me-2">Reset</button>
+                                            <button type="submit" class="btn btn-primary">Save Privacy Policy</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms & Conditions Tab -->
+                        <div class="tab-pane fade" id="terms">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Terms & Conditions</h5>
+                                        <div class="d-flex align-items-center">
+                                            <span class="version-badge me-3">Version 1.8</span>
+                                            <span class="last-updated">Last updated: 2024-01-10</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form class="policy-form" data-policy="terms">
+                                        <div class="settings-section">
+                                            <h6>Policy Configuration</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="termsVersion" class="form-label">Version</label>
+                                                        <input type="text" class="form-control" id="termsVersion" 
+                                                               value="1.8" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="termsEffectiveDate" class="form-label">Effective Date</label>
+                                                        <input type="date" class="form-control" id="termsEffectiveDate" 
+                                                               value="2024-01-10" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="termsActive" checked>
+                                                    <label class="form-check-label" for="termsActive">
+                                                        Active Policy
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Terms Content</h6>
+                                            <div class="editor-header">
+                                                <label class="form-label">Terms & Conditions Content</label>
+                                                <div class="editor-actions">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewTerms">
+                                                        <i class="bi bi-eye me-1"></i> Preview
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="importTerms">
+                                                        <i class="bi bi-upload me-1"></i> Import
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="termsEditor" class="editor-container"></div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="reset" class="btn btn-secondary me-2">Reset</button>
+                                            <button type="submit" class="btn btn-primary">Save Terms & Conditions</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cookie Policy Tab -->
+                        <div class="tab-pane fade" id="cookies">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Cookie Policy</h5>
+                                        <div class="d-flex align-items-center">
+                                            <span class="version-badge me-3">Version 1.2</span>
+                                            <span class="last-updated">Last updated: 2024-01-05</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form class="policy-form" data-policy="cookies">
+                                        <div class="settings-section">
+                                            <h6>Policy Configuration</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="cookiesVersion" class="form-label">Version</label>
+                                                        <input type="text" class="form-control" id="cookiesVersion" 
+                                                               value="1.2" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="cookiesEffectiveDate" class="form-label">Effective Date</label>
+                                                        <input type="date" class="form-control" id="cookiesEffectiveDate" 
+                                                               value="2024-01-05" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="cookiesActive" checked>
+                                                    <label class="form-check-label" for="cookiesActive">
+                                                        Active Policy
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Cookie Policy Content</h6>
+                                            <div class="editor-header">
+                                                <label class="form-label">Cookie Policy Content</label>
+                                                <div class="editor-actions">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewCookies">
+                                                        <i class="bi bi-eye me-1"></i> Preview
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="importCookies">
+                                                        <i class="bi bi-upload me-1"></i> Import
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="cookiesEditor" class="editor-container"></div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="reset" class="btn btn-secondary me-2">Reset</button>
+                                            <button type="submit" class="btn btn-primary">Save Cookie Policy</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Refund Policy Tab -->
+                        <div class="tab-pane fade" id="refund">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Refund Policy</h5>
+                                        <div class="d-flex align-items-center">
+                                            <span class="version-badge me-3">Version 1.5</span>
+                                            <span class="last-updated">Last updated: 2024-01-08</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form class="policy-form" data-policy="refund">
+                                        <div class="settings-section">
+                                            <h6>Policy Configuration</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="refundVersion" class="form-label">Version</label>
+                                                        <input type="text" class="form-control" id="refundVersion" 
+                                                               value="1.5" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="refundEffectiveDate" class="form-label">Effective Date</label>
+                                                        <input type="date" class="form-control" id="refundEffectiveDate" 
+                                                               value="2024-01-08" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="refundActive" checked>
+                                                    <label class="form-check-label" for="refundActive">
+                                                        Active Policy
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Refund Policy Content</h6>
+                                            <div class="editor-header">
+                                                <label class="form-label">Refund Policy Content</label>
+                                                <div class="editor-actions">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewRefund">
+                                                        <i class="bi bi-eye me-1"></i> Preview
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="importRefund">
+                                                        <i class="bi bi-upload me-1"></i> Import
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div id="refundEditor" class="editor-container"></div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="reset" class="btn btn-secondary me-2">Reset</button>
+                                            <button type="submit" class="btn btn-primary">Save Refund Policy</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="float-end d-none d-sm-inline">
+                Hospitality Classification System
+            </div>
+            <strong>
+                Copyright &copy; 2014-2025&nbsp;
+                <a href="https://edrictech.com.ng" target="_blank" class="text-decoration-none">Powered By EdricTech</a>.
+            </strong>
+            All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Policy Preview Modal -->
+    <div class="modal fade" id="policyPreviewModal" tabindex="-1" aria-labelledby="policyPreviewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="policyPreviewModalLabel">Policy Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="policyPreviewContent" class="policy-preview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Print</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Saved Alert -->
+    <div class="alert alert-success alert-dismissible fade settings-saved-alert" role="alert" id="settingsSavedAlert">
+        <i class="bi bi-check-circle me-2"></i>
+        <strong>Success!</strong> Your policy settings have been saved.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script src="./js/adminlte.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    
+    <script>
+        const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
+        const Default = {
+            scrollbarTheme: "os-theme-light",
+            scrollbarAutoHide: "leave",
+            scrollbarClickScroll: true,
+        };
+        document.addEventListener("DOMContentLoaded", function () {
+            const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+            if (sidebarWrapper && OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined) {
+                OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+                    scrollbars: {
+                        theme: Default.scrollbarTheme,
+                        autoHide: Default.scrollbarAutoHide,
+                        clickScroll: Default.scrollbarClickScroll,
+                    },
+                });
+            }
+        });
+    </script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const cssLink = document.querySelector('link[href*="css/adminlte.css"]');
+            if (!cssLink) return;
+            
+            const cssHref = cssLink.getAttribute("href");
+            const deploymentPath = cssHref.slice(0, cssHref.indexOf("css/adminlte.css"));
+            
+            document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
+                const originalSrc = img.getAttribute("src");
+                if (originalSrc) {
+                    const relativeSrc = originalSrc.slice(1);
+                    img.src = deploymentPath + relativeSrc;
+                }
+            });
+        });
+    </script>
+
+    <script src="./js/sidebar-component.js"></script>
+    
+    <script>
+        // Policy & Terms Management Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Quill editors
+            const privacyEditor = new Quill('#privacyEditor', { theme: 'snow' });
+            const termsEditor = new Quill('#termsEditor', { theme: 'snow' });
+            const cookiesEditor = new Quill('#cookiesEditor', { theme: 'snow' });
+            const refundEditor = new Quill('#refundEditor', { theme: 'snow' });
+            
+            const editors = {
+                privacy: privacyEditor,
+                terms: termsEditor,
+                cookies: cookiesEditor,
+                refund: refundEditor
+            };
+            
+            // Set default content for editors
+            const defaultContent = `<h2>Policy Title</h2><p>This is your policy content. Use the toolbar above to format your text, add lists, links, and more.</p><h3>Section Title</h3><p>Add detailed information about your policy here.</p><ul><li>List item 1</li><li>List item 2</li><li>List item 3</li></ul>`;
+            
+            Object.values(editors).forEach(editor => {
+                editor.root.innerHTML = defaultContent;
+            });
+            
+            // Preview buttons
+            document.getElementById('previewPrivacy').addEventListener('click', function() {
+                showPolicyPreview('Privacy Policy', privacyEditor.root.innerHTML);
+            });
+            
+            document.getElementById('previewTerms').addEventListener('click', function() {
+                showPolicyPreview('Terms & Conditions', termsEditor.root.innerHTML);
+            });
+            
+            document.getElementById('previewCookies').addEventListener('click', function() {
+                showPolicyPreview('Cookie Policy', cookiesEditor.root.innerHTML);
+            });
+            
+            document.getElementById('previewRefund').addEventListener('click', function() {
+                showPolicyPreview('Refund Policy', refundEditor.root.innerHTML);
+            });
+            
+            // Export All button
+            document.getElementById('exportAllBtn').addEventListener('click', function() {
+                exportAllPolicies();
+            });
+            
+            // Preview All button
+            document.getElementById('previewAllBtn').addEventListener('click', function() {
+                previewAllPolicies();
+            });
+            
+            // Form submission handlers
+            document.querySelectorAll('.policy-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const policyType = this.dataset.policy;
+                    savePolicy(policyType);
+                });
+            });
+            
+            // Import buttons (placeholder functionality)
+            document.querySelectorAll('button[id^="import"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    alert('Import functionality would be implemented here');
+                });
+            });
+            
+            // Show policy preview
+            function showPolicyPreview(title, content) {
+                document.getElementById('policyPreviewModalLabel').textContent = title + ' Preview';
+                document.getElementById('policyPreviewContent').innerHTML = content;
+                new bootstrap.Modal(document.getElementById('policyPreviewModal')).show();
+            }
+            
+            // Save policy
+            function savePolicy(policyType) {
+                const editor = editors[policyType];
+                const content = editor.root.innerHTML;
+                const version = document.getElementById(policyType + 'Version').value;
+                const effectiveDate = document.getElementById(policyType + 'EffectiveDate').value;
+                
+                console.log(`Saving ${policyType} policy:`, { version, effectiveDate, content });
+                showSettingsSavedAlert();
+            }
+            
+            // Export all policies
+            function exportAllPolicies() {
+                const policies = {};
+                Object.keys(editors).forEach(key => {
+                    policies[key] = {
+                        content: editors[key].root.innerHTML,
+                        version: document.getElementById(key + 'Version').value,
+                        effectiveDate: document.getElementById(key + 'EffectiveDate').value
+                    };
+                });
+                
+                console.log('Exporting all policies:', policies);
+                alert('All policies exported successfully (check console for data)');
+            }
+            
+            // Preview all policies
+            function previewAllPolicies() {
+                let allContent = '';
+                Object.keys(editors).forEach(key => {
+                    const title = key.charAt(0).toUpperCase() + key.slice(1) + ' Policy';
+                    allContent += `<div class="preview-header">${title}</div>`;
+                    allContent += editors[key].root.innerHTML;
+                    allContent += '<hr style="margin: 2rem 0;">';
+                });
+                
+                showPolicyPreview('All Policies', allContent);
+            }
+            
+            // Show settings saved alert
+            function showSettingsSavedAlert() {
+                const alert = document.getElementById('settingsSavedAlert');
+                alert.style.display = 'block';
+                alert.classList.add('show');
+                
+                // Auto hide after 3 seconds
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 150);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+AdminHotelClassification/
+│
+├── account-settings.html
+├── agents.html
+├── all-business-owners.html
+├── all-hotels.html
+├── all-services.html
+├── api-configuration.html
+├── app-settings.html
+├── categories-table.html
+├── commission-workflow.html
+├── communication.html
+├── duplicate-detection.html
+├── dynamic-lgas.html
+├── facility-feature-mgt.html
+├── floating-navbar.html
+├── footer.html
+├── gpt-admin-d.html
+├── hosptality-categories.html
+├── index.html
+├── lga.html
+├── manage-rating-plan.html
+├── notifications-settings.html
+├── notifications.html
+├── override-ratings.html
+├── payment-settings.html
+├── policy-page.html
+├── questionaires.html
+├── questionnaire-categories.html
+├── questionnaire-management.html
+├── rating-history-logs.html
+├── reports-analytics.html
+├── role.html
+├── service-categories.html
+├── service-charges.html
+├── services-approval.html
+├── services-payments.html
+├── snippet.html
+├── states.html
+├── subadmins.html
+│
+├── State-admin/
+│   ├── index.html
+│   ├── subadmins-agents.html
+│   ├── subadmins-booking-payments.html
+│   ├── subadmins-business-owners.html
+│   ├── subadmins-communication.html
+│   ├── subadmins-hospitality-categories.html
+│   ├── subadmins-reports.html
+│   └── subadmins-services.html
+│
+├── login/
+│   ├── login.html
+│   ├── lockscreen.html
+│   └── assets/
+│       └── img/
+│           └── (all images)
+│
+├── js/
+│   ├── adminlte.js
+│   ├── adminlte.js.map
+│   ├── adminlte.min.js
+│   ├── adminlte.min.js.map
+│   ├── sidebar-component.js
+│   ├── sidebar-navigation.js
+│   └── subadmin-sidebar-component.js
+│
+├── css/
+│   ├── adminlte.css
+│   ├── adminlte.css.map
+│   ├── adminlte.min.css
+│   ├── adminlte.min.css.map
+│   ├── adminlte.rtl.css
+│   ├── adminlte.rtl.css.map
+│   ├── adminlte.rtl.min.css
+│   ├── adminlte.rtl.min.css.map
+│   └── sidebar-custom.css
+│
+├── assets/
+│   └── img/
+│       └── (all images)
+│
+└── business-users-admin/
+    └── (empty folder)

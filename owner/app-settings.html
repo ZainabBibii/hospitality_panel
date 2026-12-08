@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | App Settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+    
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Amena: Hospitality Rating | App Settings" />
+    <meta name="author" content="EdricTech" />
+    <meta name="description" content="Ameena Hospital Rating application is a software application that enables the classification of hotels nation wide enabling creation of sub-admins for each state and assigned Agents" />
+    
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q=" crossorigin="anonymous" media="print" onload="this.media='all'" />
+    
+    <!-- Third Party Plugins -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css" integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0=" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css" integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4=" crossorigin="anonymous" />
+
+    <!-- Required Plugin(AdminLTE) -->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .app-content-header {
+            background: linear-gradient(135deg, #1173d4 0%, #0d5cb6 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .app-content-header h3 {
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        
+        .card-header h5 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1173d4;
+            box-shadow: 0 0 0 0.2rem rgba(17, 115, 212, 0.25);
+        }
+        
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+        }
+        
+        .btn-primary {
+            background-color: #1173d4;
+            border-color: #1173d4;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0d5cb6;
+            border-color: #0d5cb6;
+        }
+        
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+        
+        .settings-section h6 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            margin-right: 1rem;
+        }
+        
+        .color-input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .color-input-group input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            margin-right: 1rem;
+        }
+        
+        .color-input-group input[type="text"] {
+            flex: 1;
+        }
+        
+        .form-text {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        
+        .settings-saved-alert {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            min-width: 300px;
+        }
+        
+        .theme-preview {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+            margin-top: 1rem;
+        }
+        
+        .preview-button {
+            background-color: var(--primary-color, #1173d4);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .preview-secondary {
+            background-color: var(--secondary-color, #6c757d);
+            color: white;
+        }
+        
+        .preview-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .preview-header {
+            color: var(--primary-color, #1173d4);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+        <!-- Header -->
+        <nav class="app-header navbar navbar-expand bg-body">
+            <div class="container-fluid">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                            <i class="bi bi-list"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a href="#" class="nav-link">Home</a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <a href="#" class="nav-link">Contact</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+                            <i class="bi bi-search"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                            <i class="bi bi-chat-text"></i>
+                            <span class="navbar-badge badge text-bg-danger">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                            <i class="bi bi-bell-fill"></i>
+                            <span class="navbar-badge badge text-bg-warning">15</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                            <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                            <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown user-menu">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img src="/assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="User Image" />
+                            <span class="d-none d-md-inline">Super Admin</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Sidebar will be injected here by sidebar-component.js -->
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <h3 class="mb-0">App Settings</h3>
+                            <p class="mb-0 opacity-75">Customize your application appearance and behavior</p>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <div class="btn-group">
+                                <button class="btn btn-light" id="resetDefaultsBtn">
+                                    <i class="bi bi-arrow-clockwise me-1"></i> Reset to Defaults
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Application Configuration</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="appSettingsForm">
+                                        <div class="settings-section">
+                                            <h6>Basic Information</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="appName" class="form-label">Application Name</label>
+                                                        <input type="text" class="form-control" id="appName" 
+                                                               placeholder="Enter application name"
+                                                               value="Amena Hospitality Rating" required>
+                                                        <div class="form-text">Display name for your application</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="appVersion" class="form-label">Version</label>
+                                                        <input type="text" class="form-control" id="appVersion" 
+                                                               placeholder="Enter version number"
+                                                               value="2.1.0">
+                                                        <div class="form-text">Current application version</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="appDescription" class="form-label">Description</label>
+                                                <textarea class="form-control" id="appDescription" rows="3" 
+                                                          placeholder="Enter application description">Ameena Hospital Rating application is a software application that enables the classification of hotels nationwide enabling creation of sub-admins for each state and assigned Agents.</textarea>
+                                                <div class="form-text">Brief description of your application</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Theme Colors</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Primary Color</label>
+                                                        <div class="color-input-group">
+                                                            <input type="color" class="form-control form-control-color" 
+                                                                   id="primaryColor" value="#1173d4" 
+                                                                   title="Choose primary theme color">
+                                                            <input type="text" class="form-control" id="primaryColorText" 
+                                                                   value="#1173d4" placeholder="#1173d4">
+                                                        </div>
+                                                        <div class="form-text">Used for main buttons, highlights, and navigation</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Secondary Color</label>
+                                                        <div class="color-input-group">
+                                                            <input type="color" class="form-control form-control-color" 
+                                                                   id="secondaryColor" value="#6c757d" 
+                                                                   title="Choose secondary theme color">
+                                                            <input type="text" class="form-control" id="secondaryColorText" 
+                                                                   value="#6c757d" placeholder="#6c757d">
+                                                        </div>
+                                                        <div class="form-text">Used for secondary buttons and accents</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Success Color</label>
+                                                        <div class="color-input-group">
+                                                            <input type="color" class="form-control form-control-color" 
+                                                                   id="successColor" value="#198754" 
+                                                                   title="Choose success color">
+                                                            <input type="text" class="form-control" id="successColorText" 
+                                                                   value="#198754" placeholder="#198754">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Danger Color</label>
+                                                        <div class="color-input-group">
+                                                            <input type="color" class="form-control form-control-color" 
+                                                                   id="dangerColor" value="#dc3545" 
+                                                                   title="Choose danger color">
+                                                            <input type="text" class="form-control" id="dangerColorText" 
+                                                                   value="#dc3545" placeholder="#dc3545">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Display Settings</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="language" class="form-label">Default Language</label>
+                                                        <select class="form-select" id="language">
+                                                            <option value="en" selected>English</option>
+                                                            <option value="fr">French</option>
+                                                            <option value="es">Spanish</option>
+                                                            <option value="ar">Arabic</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="timezone" class="form-label">Timezone</label>
+                                                        <select class="form-select" id="timezone">
+                                                            <option value="UTC" selected>UTC</option>
+                                                            <option value="Africa/Lagos">West Africa Time (WAT)</option>
+                                                            <option value="America/New_York">Eastern Time (ET)</option>
+                                                            <option value="Europe/London">Greenwich Mean Time (GMT)</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="dateFormat" class="form-label">Date Format</label>
+                                                        <select class="form-select" id="dateFormat">
+                                                            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                                            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                                            <option value="YYYY-MM-DD" selected>YYYY-MM-DD</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="itemsPerPage" class="form-label">Items Per Page</label>
+                                                        <select class="form-select" id="itemsPerPage">
+                                                            <option value="10">10 items</option>
+                                                            <option value="25" selected>25 items</option>
+                                                            <option value="50">50 items</option>
+                                                            <option value="100">100 items</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-section">
+                                            <h6>Feature Toggles</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" id="darkModeToggle" checked>
+                                                            <label class="form-check-label" for="darkModeToggle">
+                                                                Dark Mode Support
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" id="rtlSupportToggle">
+                                                            <label class="form-check-label" for="rtlSupportToggle">
+                                                                RTL Language Support
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" id="pwaSupportToggle" checked>
+                                                            <label class="form-check-label" for="pwaSupportToggle">
+                                                                PWA Support
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" id="offlineModeToggle">
+                                                            <label class="form-check-label" for="offlineModeToggle">
+                                                                Offline Mode
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="reset" class="btn btn-secondary me-2">Reset</button>
+                                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Theme Preview</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="theme-preview">
+                                        <div class="preview-header">Button Styles</div>
+                                        <button class="preview-button">Primary Button</button>
+                                        <button class="preview-button preview-secondary">Secondary Button</button>
+                                        
+                                        <div class="preview-header mt-3">Card Example</div>
+                                        <div class="preview-card">
+                                            <div style="color: var(--primary-color, #1173d4); font-weight: 600; margin-bottom: 0.5rem;">
+                                                Sample Card Title
+                                            </div>
+                                            <p style="color: #6c757d; margin: 0; font-size: 0.875rem;">
+                                                This is how your cards will appear with the selected theme colors.
+                                            </p>
+                                        </div>
+                                        
+                                        <div class="preview-header mt-3">Status Indicators</div>
+                                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                            <span style="background-color: var(--success-color, #198754); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">
+                                                Success
+                                            </span>
+                                            <span style="background-color: var(--danger-color, #dc3545); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">
+                                                Danger
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Current Configuration</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <strong>App Name:</strong> 
+                                        <span id="currentAppName">Amena Hospitality Rating</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Version:</strong> 
+                                        <span id="currentVersion">2.1.0</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Primary Color:</strong> 
+                                        <span id="currentPrimaryColor">#1173d4</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Language:</strong> 
+                                        <span id="currentLanguage">English</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Timezone:</strong> 
+                                        <span id="currentTimezone">UTC</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="float-end d-none d-sm-inline">
+                Hospitality Classification System
+            </div>
+            <strong>
+                Copyright &copy; 2014-2025&nbsp;
+                <a href="https://edrictech.com.ng" target="_blank" class="text-decoration-none">Powered By EdricTech</a>.
+            </strong>
+            All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Settings Saved Alert -->
+    <div class="alert alert-success alert-dismissible fade settings-saved-alert" role="alert" id="settingsSavedAlert">
+        <i class="bi bi-check-circle me-2"></i>
+        <strong>Success!</strong> Your app settings have been saved.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script src="./js/adminlte.js"></script>
+    
+    <script>
+        const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
+        const Default = {
+            scrollbarTheme: "os-theme-light",
+            scrollbarAutoHide: "leave",
+            scrollbarClickScroll: true,
+        };
+        document.addEventListener("DOMContentLoaded", function () {
+            const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+            if (sidebarWrapper && OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined) {
+                OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+                    scrollbars: {
+                        theme: Default.scrollbarTheme,
+                        autoHide: Default.scrollbarAutoHide,
+                        clickScroll: Default.scrollbarClickScroll,
+                    },
+                });
+            }
+        });
+    </script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const cssLink = document.querySelector('link[href*="css/adminlte.css"]');
+            if (!cssLink) return;
+            
+            const cssHref = cssLink.getAttribute("href");
+            const deploymentPath = cssHref.slice(0, cssHref.indexOf("css/adminlte.css"));
+            
+            document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
+                const originalSrc = img.getAttribute("src");
+                if (originalSrc) {
+                    const relativeSrc = originalSrc.slice(1);
+                    img.src = deploymentPath + relativeSrc;
+                }
+            });
+        });
+    </script>
+
+    <script src="./js/sidebar-component.js"></script>
+    
+    <script>
+        // App Settings Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Color picker synchronization
+            const primaryColor = document.getElementById('primaryColor');
+            const primaryColorText = document.getElementById('primaryColorText');
+            
+            primaryColor.addEventListener('input', function() {
+                primaryColorText.value = primaryColor.value;
+                updateThemePreview();
+            });
+            
+            primaryColorText.addEventListener('input', function() {
+                primaryColor.value = primaryColorText.value;
+                updateThemePreview();
+            });
+            
+            const secondaryColor = document.getElementById('secondaryColor');
+            const secondaryColorText = document.getElementById('secondaryColorText');
+            
+            secondaryColor.addEventListener('input', function() {
+                secondaryColorText.value = secondaryColor.value;
+                updateThemePreview();
+            });
+            
+            secondaryColorText.addEventListener('input', function() {
+                secondaryColor.value = secondaryColorText.value;
+                updateThemePreview();
+            });
+            
+            const successColor = document.getElementById('successColor');
+            const successColorText = document.getElementById('successColorText');
+            
+            successColor.addEventListener('input', function() {
+                successColorText.value = successColor.value;
+                updateThemePreview();
+            });
+            
+            successColorText.addEventListener('input', function() {
+                successColor.value = successColorText.value;
+                updateThemePreview();
+            });
+            
+            const dangerColor = document.getElementById('dangerColor');
+            const dangerColorText = document.getElementById('dangerColorText');
+            
+            dangerColor.addEventListener('input', function() {
+                dangerColorText.value = dangerColor.value;
+                updateThemePreview();
+            });
+            
+            dangerColorText.addEventListener('input', function() {
+                dangerColor.value = dangerColorText.value;
+                updateThemePreview();
+            });
+            
+            // Reset to defaults
+            document.getElementById('resetDefaultsBtn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to reset all settings to defaults?')) {
+                    document.getElementById('appSettingsForm').reset();
+                    updateThemePreview();
+                    showSettingsSavedAlert();
+                }
+            });
+            
+            // Form submission
+            document.getElementById('appSettingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateCurrentConfig();
+                showSettingsSavedAlert();
+            });
+            
+            // Update theme preview
+            function updateThemePreview() {
+                document.documentElement.style.setProperty('--primary-color', primaryColor.value);
+                document.documentElement.style.setProperty('--secondary-color', secondaryColor.value);
+                document.documentElement.style.setProperty('--success-color', successColor.value);
+                document.documentElement.style.setProperty('--danger-color', dangerColor.value);
+            }
+            
+            // Update current configuration display
+            function updateCurrentConfig() {
+                document.getElementById('currentAppName').textContent = document.getElementById('appName').value;
+                document.getElementById('currentVersion').textContent = document.getElementById('appVersion').value;
+                document.getElementById('currentPrimaryColor').textContent = primaryColor.value;
+                
+                const languageSelect = document.getElementById('language');
+                document.getElementById('currentLanguage').textContent = languageSelect.options[languageSelect.selectedIndex].text;
+                
+                const timezoneSelect = document.getElementById('timezone');
+                document.getElementById('currentTimezone').textContent = timezoneSelect.options[timezoneSelect.selectedIndex].text;
+            }
+            
+            // Show settings saved alert
+            function showSettingsSavedAlert() {
+                const alert = document.getElementById('settingsSavedAlert');
+                alert.style.display = 'block';
+                alert.classList.add('show');
+                
+                // Auto hide after 3 seconds
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 150);
+                }, 3000);
+            }
+            
+            // Initialize
+            updateThemePreview();
+            updateCurrentConfig();
+        });
+    </script>
+</body>
+</html>

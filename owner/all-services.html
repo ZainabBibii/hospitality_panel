@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!--begin::Head-->
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Amena: Hospitality Rating | All Services</title>
+    <!--begin::Accessibility Meta Tags-->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#007bff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1a1a1a"
+      media="(prefers-color-scheme: dark)"
+    />
+    <!--end::Accessibility Meta Tags-->
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="Amena: Hospitality Rating | All Services" />
+    <meta name="author" content="EdricTech" />
+    <meta
+      name="description"
+      content="Ameena Hospital Rating application is a software application that enables the classification of hotels nation wide enabling creation of sub-admins for each state and assigned Agents"
+    />
+    <!--end::Primary Meta Tags-->
+    <!--begin::Accessibility Features-->
+    <!-- Skip links will be dynamically added by accessibility.js -->
+    <meta name="supported-color-schemes" content="light dark" />
+    <link rel="preload" href="./css/adminlte.css" as="style" />
+    <!--end::Accessibility Features-->
+    <!--begin::Fonts-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+      integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q="
+      crossorigin="anonymous"
+      media="print"
+      onload="this.media='all'"
+    />
+    <!--end::Fonts-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(OverlayScrollbars)-->
+    <!--begin::Third Party Plugin(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(Bootstrap Icons)-->
+    <!--begin::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    <!--end::Required Plugin(AdminLTE)-->
+    
+    <style>
+      :root {
+        --primary-color: #007bff;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+      }
+      
+      .stats-card {
+        text-align: center;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        background: white;
+      }
+      
+      .stats-card .stats-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        opacity: 0.8;
+      }
+      
+      .stats-card .stats-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      
+      .stats-card .stats-label {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+      }
+      
+      .search-box {
+        position: relative;
+        max-width: 300px;
+      }
+      
+      .search-box .form-control {
+        padding-left: 40px;
+      }
+      
+      .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--secondary-color);
+      }
+      
+      .table-wrapper {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        margin-bottom: 30px;
+      }
+      
+      .action-btn {
+        border: none;
+        background: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.2s;
+      }
+      
+      .action-btn.text-danger:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+      }
+      
+      .action-btn.text-primary:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+      }
+      
+      .action-btn.text-warning:hover {
+        background-color: rgba(255, 193, 7, 0.1);
+      }
+      
+      .action-btn.text-secondary:hover {
+        background-color: rgba(108, 117, 125, 0.1);
+      }
+      
+      .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      
+      .badge-approved {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+      }
+      
+      .badge-pending {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #856404;
+      }
+      
+      .badge-rejected {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+      }
+      
+      .badge-paid {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+      }
+      
+      .badge-overdue {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+      }
+      
+      .badge-upcoming {
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+      }
+      
+      .badge-suspended {
+        background-color: rgba(108, 117, 125, 0.1);
+        color: #6c757d;
+      }
+      
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+      }
+      
+      .empty-state i {
+        font-size: 4rem;
+        color: #dee2e6;
+        margin-bottom: 20px;
+      }
+      
+      .empty-state p {
+        color: #6c757d;
+        font-size: 1.1rem;
+      }
+      
+      .pagination-sm .page-link {
+        font-size: 0.875rem;
+        padding: 0.25rem 0.5rem;
+      }
+      
+      .table th {
+        border-top: none;
+        font-weight: 600;
+        color: var(--secondary-color);
+        background-color: rgba(0, 0, 0, 0.02);
+      }
+      
+      .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      
+      .star-rating {
+        color: #ffc107;
+        font-size: 1.1rem;
+      }
+      
+      .business-name {
+        font-weight: 600;
+        color: var(--dark-color);
+      }
+      
+      .location-text {
+        font-size: 0.875rem;
+        color: var(--secondary-color);
+      }
+      
+      .fee-amount {
+        font-weight: 600;
+        color: var(--dark-color);
+      }
+      
+      .renewal-note {
+        font-size: 0.75rem;
+        color: var(--secondary-color);
+        margin-top: 5px;
+      }
+      
+      .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+      }
+    </style>
+  </head>
+  <!--end::Head-->
+  <!--begin::Body-->
+  <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
+    <!--begin::App Wrapper-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <div class="container-fluid">
+          <!--begin::Start Navbar Links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-lte-toggle="sidebar"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Home</a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="#" class="nav-link">Contact</a>
+            </li>
+          </ul>
+          <!--end::Start Navbar Links-->
+          <!--begin::End Navbar Links-->
+          <ul class="navbar-nav ms-auto">
+            <!--begin::Navbar Search-->
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-widget="navbar-search"
+                href="#"
+                role="button"
+              >
+                <i class="bi bi-search"></i>
+              </a>
+            </li>
+            <!--end::Navbar Search-->
+            <!--begin::Messages Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-chat-text"></i>
+                <span class="navbar-badge badge text-bg-danger">3</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <a href="#" class="dropdown-item">
+                  <!--begin::Message-->
+                  <div class="d-flex">
+                    <div class="flex-shrink-0">
+                      <img
+                        src="/assets/img/user1-128x128.jpg"
+                        alt="User Avatar"
+                        class="img-size-50 rounded-circle me-3"
+                      />
+                    </div>
+                    <div class="flex-grow-1">
+                      <h3 class="dropdown-item-title">
+                        Brad Diesel
+                        <span class="float-end fs-7 text-danger"
+                          ><i class="bi bi-star-fill"></i
+                        ></span>
+                      </h3>
+                      <p class="fs-7">Call me whenever you can...</p>
+                      <p class="fs-7 text-secondary">
+                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                      </p>
+                    </div>
+                  </div>
+                  <!--end::Message-->
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer"
+                  >See All Messages</a
+                >
+              </div>
+            </li>
+            <!--end::Messages Dropdown Menu-->
+            <!--begin::Notifications Dropdown Menu-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#">
+                <i class="bi bi-bell-fill"></i>
+                <span class="navbar-badge badge text-bg-warning">15</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <span class="dropdown-item dropdown-header"
+                  >15 Notifications</span
+                >
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item">
+                  <i class="bi bi-envelope me-2"></i> 4 new messages
+                  <span class="float-end text-secondary fs-7">3 mins</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item dropdown-footer">
+                  See All Notifications
+                </a>
+              </div>
+            </li>
+            <!--end::Notifications Dropdown Menu-->
+            <!--begin::Fullscreen Toggle-->
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-lte-toggle="fullscreen">
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i
+                  data-lte-icon="minimize"
+                  class="bi bi-fullscreen-exit"
+                  style="display: none"
+                ></i>
+              </a>
+            </li>
+            <!--end::Fullscreen Toggle-->
+            <!--begin::User Menu Dropdown-->
+            <li class="nav-item dropdown user-menu">
+              <a
+                href="#"
+                class="nav-link dropdown-toggle"
+                data-bs-toggle="dropdown"
+              >
+                <img
+                  src="/assets/img/user2-160x160.jpg"
+                  class="user-image rounded-circle shadow"
+                  alt="User Image"
+                />
+                <span class="d-none d-md-inline">Super Admin</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <!--begin::User Image-->
+                <li class="user-header text-bg-primary">
+                  <img
+                    src="/assets/img/user2-160x160.jpg"
+                    class="rounded-circle shadow"
+                    alt="User Image"
+                  />
+                  <p>
+                    Super Admin - Hotel Classification
+                    <small>Member since Nov. 2023</small>
+                  </p>
+                </li>
+                <!--end::User Image-->
+                <!--begin::Menu Body-->
+                <li class="user-body">
+                  <!--begin::Row-->
+                  <div class="row">
+                    <div class="col-4 text-center">
+                      <a href="#">Hotels</a>
+                    </div>
+                    <div class="col-4 text-center"><a href="#">Agents</a></div>
+                    <div class="col-4 text-center"><a href="#">States</a></div>
+                  </div>
+                  <!--end::Row-->
+                </li>
+                <!--end::Menu Body-->
+                <!--begin::Menu Footer-->
+                <li class="user-footer">
+                  <a href="#" class="btn btn-default btn-flat">Profile</a>
+                  <a href="#" class="btn btn-default btn-flat float-end"
+                    >Sign out</a
+                  >
+                </li>
+                <!--end::Menu Footer-->
+              </ul>
+            </li>
+            <!--end::User Menu Dropdown-->
+          </ul>
+          <!--end::End Navbar Links-->
+        </div>
+        <!--end::Container-->
+      </nav>
+      <!--end::Header-->
+      <!--begin::Sidebar-->
+      <!-- Sidebar will be injected here -->
+      <!--end::Sidebar-->
+      <!--begin::App Main-->
+      <main class="container-fluid py-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="fw-bold mb-1">All Hospitality Services</h2>
+            <p class="text-muted mb-0">Manage and monitor all hospitality businesses across Nigeria</p>
+          </div>
+          <div>
+            <button class="btn btn-success me-2">
+              <i class="bi bi-file-earmark-excel me-1"></i> Export
+            </button>
+            
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-primary">
+                <i class="bi bi-building"></i>
+              </div>
+              <div class="stats-value" id="totalServices">1,247</div>
+              <div class="stats-label">Total Services</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-success">
+                <i class="bi bi-check-circle"></i>
+              </div>
+              <div class="stats-value" id="approvedServices">984</div>
+              <div class="stats-label">Approved</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-warning">
+                <i class="bi bi-clock"></i>
+              </div>
+              <div class="stats-value" id="pendingServices">187</div>
+              <div class="stats-label">Pending</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <div class="stats-icon text-danger">
+                <i class="bi bi-x-circle"></i>
+              </div>
+              <div class="stats-value" id="rejectedServices">76</div>
+              <div class="stats-label">Rejected</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="table-wrapper mb-4">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control" id="searchInput" placeholder="Search services...">
+              </div>
+            </div>
+            <div class="col-md-2">
+              <select id="stateFilter" class="form-select">
+                <option value="all" selected>All States</option>
+                <option value="Lagos">Lagos</option>
+                <option value="Abuja">Abuja</option>
+                <option value="Kano">Kano</option>
+                <option value="Edo">Edo</option>
+                <option value="Rivers">Rivers</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="categoryFilter" class="form-select">
+                <option value="all" selected>All Categories</option>
+                <option value="Hotel">Hotels</option>
+                <option value="Restaurant">Restaurants</option>
+                <option value="Bar">Bars</option>
+                <option value="Lounge">Lounges</option>
+                <option value="Event Center">Event Centers</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="ratingFilter" class="form-select">
+                <option value="all" selected>All Ratings</option>
+                <option value="5">★★★★★ (5 Stars)</option>
+                <option value="4">★★★★☆ (4 Stars)</option>
+                <option value="3">★★★☆☆ (3 Stars)</option>
+                <option value="2">★★☆☆☆ (2 Stars)</option>
+                <option value="1">★☆☆☆☆ (1 Star)</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="statusFilter" class="form-select">
+                <option value="all" selected>All Status</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </div>
+            <div class="col-md-1 text-end">
+              <button type="button" class="btn btn-outline-secondary" id="resetFilters">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-wrapper">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle" id="servicesTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Business Name</th>
+                  <th>Category</th>
+                  <th>State → LGA</th>
+                  <th>Rating</th>
+                  <th>Rating Status</th>
+                  <th>Registration Fee</th>
+                  <th>Payment Status</th>
+                  <th>Next Payment</th>
+                  <th>Last Updated</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="servicesTableBody">
+                <!-- Table rows will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Empty State -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-building"></i>
+            <h4>No Services Found</h4>
+            <p>There are no services matching your criteria.</p>
+          </div>
+          
+          <!-- Table Footer -->
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted" id="tableInfo">Showing 0 of 0 entries</div>
+            <nav>
+              <ul class="pagination pagination-sm mb-0" id="pagination">
+                <!-- Pagination will be generated by JavaScript -->
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+      <!--end::App Main-->
+      <!--begin::Footer-->
+      <div id="footer-placeholder"></div>
+      <!--end::Footer-->
+    </div>
+    <!--end::App Wrapper-->
+
+    <!--begin::Script-->
+    <script>
+      // Sample data for demonstration
+      const servicesData = [
+        { id: 1, name: "Grand Royale Hotel", category: "Hotel", state: "Lagos", lga: "Ikeja", rating: 4, status: "approved", registrationFee: 50000, paymentStatus: "paid", nextPayment: "2026-09-10", updated: "2025-09-10" },
+        { id: 2, name: "Sunset Lounge", category: "Lounge", state: "Abuja", lga: "Garki", rating: 3, status: "pending", registrationFee: 35000, paymentStatus: "pending", nextPayment: "2026-09-12", updated: "2025-09-12" },
+        { id: 3, name: "Ocean View Restaurant", category: "Restaurant", state: "Lagos", lga: "Victoria Island", rating: 5, status: "approved", registrationFee: 45000, paymentStatus: "paid", nextPayment: "2026-09-08", updated: "2025-09-08" },
+        { id: 4, name: "Sky Bar", category: "Bar", state: "Kano", lga: "Nassarawa", rating: 4, status: "suspended", registrationFee: 30000, paymentStatus: "overdue", nextPayment: "2025-10-11", updated: "2025-09-11" },
+        { id: 5, name: "Royal Event Center", category: "Event Center", state: "Edo", lga: "Benin City", rating: 2, status: "rejected", registrationFee: 60000, paymentStatus: "pending", nextPayment: "2026-09-09", updated: "2025-09-09" },
+        { id: 6, name: "Palm Resort", category: "Hotel", state: "Rivers", lga: "Port Harcourt", rating: 5, status: "approved", registrationFee: 55000, paymentStatus: "paid", nextPayment: "2026-09-07", updated: "2025-09-07" },
+        { id: 7, name: "City Diner", category: "Restaurant", state: "Lagos", lga: "Surulere", rating: 3, status: "pending", registrationFee: 40000, paymentStatus: "pending", nextPayment: "2026-09-13", updated: "2025-09-13" },
+        { id: 8, name: "Moonlight Bar", category: "Bar", state: "Abuja", lga: "Wuse", rating: 4, status: "approved", registrationFee: 32000, paymentStatus: "paid", nextPayment: "2026-09-06", updated: "2025-09-06" },
+        { id: 9, name: "Grand Plaza Hotel", category: "Hotel", state: "Kano", lga: "Fagge", rating: 3, status: "suspended", registrationFee: 48000, paymentStatus: "overdue", nextPayment: "2025-11-14", updated: "2025-09-14" },
+        { id: 10, name: "Harbor View Lounge", category: "Lounge", state: "Lagos", lga: "Lekki", rating: 5, status: "approved", registrationFee: 38000, paymentStatus: "paid", nextPayment: "2026-09-05", updated: "2025-09-05" },
+        { id: 11, name: "Spice Kitchen", category: "Restaurant", state: "Edo", lga: "Benin City", rating: 4, status: "pending", registrationFee: 42000, paymentStatus: "pending", nextPayment: "2026-09-15", updated: "2025-09-15" },
+        { id: 12, name: "Starlight Event Center", category: "Event Center", state: "Abuja", lga: "Maitama", rating: 5, status: "approved", registrationFee: 65000, paymentStatus: "paid", nextPayment: "2026-09-04", updated: "2025-09-04" },
+        { id: 13, name: "Blue Bay Resort", category: "Hotel", state: "Rivers", lga: "Bonny", rating: 2, status: "rejected", registrationFee: 52000, paymentStatus: "pending", nextPayment: "2026-09-16", updated: "2025-09-16" },
+        { id: 14, name: "Urban Bistro", category: "Restaurant", state: "Lagos", lga: "Ikeja", rating: 4, status: "approved", registrationFee: 41000, paymentStatus: "paid", nextPayment: "2026-09-03", updated: "2025-09-03" },
+        { id: 15, name: "Crystal Bar", category: "Bar", state: "Kano", lga: "Kano Municipal", rating: 3, status: "pending", registrationFee: 29000, paymentStatus: "pending", nextPayment: "2026-09-17", updated: "2025-09-17" }
+      ];
+
+      // DOM Elements
+      const servicesTableBody = document.getElementById('servicesTableBody');
+      const searchInput = document.getElementById('searchInput');
+      const stateFilter = document.getElementById('stateFilter');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const ratingFilter = document.getElementById('ratingFilter');
+      const statusFilter = document.getElementById('statusFilter');
+      const resetFiltersBtn = document.getElementById('resetFilters');
+      const emptyState = document.getElementById('emptyState');
+      const tableInfo = document.getElementById('tableInfo');
+      const pagination = document.getElementById('pagination');
+      
+      // State variables
+      let currentPage = 1;
+      const itemsPerPage = 10;
+
+      // Initialize the page
+      document.addEventListener('DOMContentLoaded', function() {
+        renderServicesTable();
+        setupEventListeners();
+        updateStats();
+      });
+
+      // Setup event listeners
+      function setupEventListeners() {
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+          currentPage = 1;
+          renderServicesTable();
+        });
+        
+        // Filter functionality
+        stateFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderServicesTable();
+        });
+        
+        categoryFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderServicesTable();
+        });
+        
+        ratingFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderServicesTable();
+        });
+        
+        statusFilter.addEventListener('change', function() {
+          currentPage = 1;
+          renderServicesTable();
+        });
+        
+        // Reset filters
+        resetFiltersBtn.addEventListener('click', function() {
+          searchInput.value = '';
+          stateFilter.value = 'all';
+          categoryFilter.value = 'all';
+          ratingFilter.value = 'all';
+          statusFilter.value = 'all';
+          currentPage = 1;
+          renderServicesTable();
+        });
+      }
+
+      // Render services table
+      function renderServicesTable() {
+        const filteredData = filterServices();
+        const paginatedData = paginateData(filteredData);
+        
+        servicesTableBody.innerHTML = '';
+        
+        if (paginatedData.length === 0) {
+          document.getElementById('servicesTable').classList.add('d-none');
+          emptyState.classList.remove('d-none');
+          tableInfo.textContent = 'Showing 0 of 0 entries';
+          pagination.innerHTML = '';
+          return;
+        }
+        
+        document.getElementById('servicesTable').classList.remove('d-none');
+        emptyState.classList.add('d-none');
+        
+        paginatedData.forEach(service => {
+          const row = document.createElement('tr');
+          
+          // Generate star rating
+          const stars = generateStarRating(service.rating);
+          
+          // Determine status badge
+          let statusBadge = '';
+          if (service.status === 'approved') {
+            statusBadge = '<span class="badge-status badge-approved">Approved</span>';
+          } else if (service.status === 'pending') {
+            statusBadge = '<span class="badge-status badge-pending">Pending</span>';
+          } else if (service.status === 'suspended') {
+            statusBadge = '<span class="badge-status badge-suspended">Suspended</span>';
+          } else {
+            statusBadge = '<span class="badge-status badge-rejected">Rejected</span>';
+          }
+          
+          // Determine payment status badge
+          let paymentStatusBadge = '';
+          if (service.paymentStatus === 'paid') {
+            paymentStatusBadge = '<span class="badge-status badge-paid">Paid</span>';
+          } else if (service.paymentStatus === 'pending') {
+            paymentStatusBadge = '<span class="badge-status badge-pending">Pending</span>';
+          } else {
+            paymentStatusBadge = '<span class="badge-status badge-overdue">Overdue</span>';
+          }
+          
+          // Format date
+          const formattedDate = formatDate(service.updated);
+          const nextPaymentDate = formatDate(service.nextPayment);
+          
+          // Format registration fee
+          const formattedFee = formatCurrency(service.registrationFee);
+          
+          row.innerHTML = `
+            <td>
+              <div class="business-name">${service.name}</div>
+            </td>
+            <td>${service.category}</td>
+            <td>
+              <div>${service.state}</div>
+              <div class="location-text">→ ${service.lga}</div>
+            </td>
+            <td>
+              <span class="star-rating">${stars}</span>
+            </td>
+            <td>${statusBadge}</td>
+            <td>
+              <div class="fee-amount">${formattedFee}</div>
+              <div class="renewal-note">Yearly Renewal</div>
+            </td>
+            <td>${paymentStatusBadge}</td>
+            <td>
+              <div>${nextPaymentDate}</div>
+              <div class="renewal-note">Next Renewal</div>
+            </td>
+            <td>${formattedDate}</td>
+            <td class="text-center">
+              <div class="action-buttons">
+                <button class="action-btn text-primary" title="View Details">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="action-btn text-warning" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="action-btn text-secondary" title="Suspend">
+                  <i class="bi bi-pause-circle"></i>
+                </button>
+                <button class="action-btn text-danger" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          servicesTableBody.appendChild(row);
+        });
+        
+        // Add event listeners to action buttons
+        document.querySelectorAll('.action-btn.text-primary').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const serviceName = this.closest('tr').querySelector('.business-name').textContent;
+            viewServiceDetails(serviceName);
+          });
+        });
+        
+        document.querySelectorAll('.action-btn.text-warning').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const serviceName = this.closest('tr').querySelector('.business-name').textContent;
+            editService(serviceName);
+          });
+        });
+        
+        document.querySelectorAll('.action-btn.text-secondary').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const serviceName = this.closest('tr').querySelector('.business-name').textContent;
+            suspendService(serviceName);
+          });
+        });
+        
+        document.querySelectorAll('.action-btn.text-danger').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const serviceName = this.closest('tr').querySelector('.business-name').textContent;
+            deleteService(serviceName);
+          });
+        });
+        
+        // Update table info and pagination
+        updateTableInfo(filteredData.length);
+        renderPagination(filteredData.length);
+      }
+
+      // Filter services based on search and filter criteria
+      function filterServices() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const stateValue = stateFilter.value;
+        const categoryValue = categoryFilter.value;
+        const ratingValue = ratingFilter.value;
+        const statusValue = statusFilter.value;
+        
+        return servicesData.filter(service => {
+          // Search filter
+          const matchesSearch = service.name.toLowerCase().includes(searchTerm) ||
+                               service.category.toLowerCase().includes(searchTerm) ||
+                               service.state.toLowerCase().includes(searchTerm) ||
+                               service.lga.toLowerCase().includes(searchTerm);
+          
+          // State filter
+          const matchesState = stateValue === 'all' || service.state === stateValue;
+          
+          // Category filter
+          const matchesCategory = categoryValue === 'all' || service.category === categoryValue;
+          
+          // Rating filter
+          const matchesRating = ratingValue === 'all' || service.rating.toString() === ratingValue;
+          
+          // Status filter
+          const matchesStatus = statusValue === 'all' || service.status === statusValue;
+          
+          return matchesSearch && matchesState && matchesCategory && matchesRating && matchesStatus;
+        });
+      }
+
+      // Paginate data
+      function paginateData(data) {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return data.slice(startIndex, startIndex + itemsPerPage);
+      }
+
+      // Render pagination
+      function renderPagination(totalItems) {
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        
+        if (totalPages <= 1) {
+          pagination.innerHTML = '';
+          return;
+        }
+        
+        let paginationHTML = '';
+        
+        // Previous button
+        paginationHTML += `
+          <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a>
+          </li>
+        `;
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            paginationHTML += `
+              <li class="page-item ${i === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" data-page="${i}">${i}</a>
+              </li>
+            `;
+          } else if (i === currentPage - 2 || i === currentPage + 2) {
+            paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+          }
+        }
+        
+        // Next button
+        paginationHTML += `
+          <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" data-page="${currentPage + 1}">Next</a>
+          </li>
+        `;
+        
+        pagination.innerHTML = paginationHTML;
+        
+        // Add event listeners to pagination links
+        pagination.querySelectorAll('.page-link').forEach(link => {
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!this.parentElement.classList.contains('disabled')) {
+              currentPage = parseInt(this.getAttribute('data-page'));
+              renderServicesTable();
+            }
+          });
+        });
+      }
+
+      // Update table information
+      function updateTableInfo(totalItems) {
+        const start = (currentPage - 1) * itemsPerPage + 1;
+        const end = Math.min(currentPage * itemsPerPage, totalItems);
+        tableInfo.textContent = `Showing ${start} to ${end} of ${totalItems} entries`;
+      }
+
+      // Generate star rating HTML
+      function generateStarRating(rating) {
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+          if (i <= rating) {
+            stars += '<i class="bi bi-star-fill"></i>';
+          } else {
+            stars += '<i class="bi bi-star"></i>';
+          }
+        }
+        return stars;
+      }
+
+      // Format date
+      function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString('en-US', options);
+      }
+
+      // Format currency
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: 'NGN',
+          minimumFractionDigits: 0
+        }).format(amount);
+      }
+
+      // View service details (placeholder function)
+      function viewServiceDetails(serviceName) {
+        alert(`View details for ${serviceName} would open here`);
+      }
+
+      // Edit service (placeholder function)
+      function editService(serviceName) {
+        alert(`Edit functionality for ${serviceName} would open here`);
+      }
+
+      // Suspend service (placeholder function)
+      function suspendService(serviceName) {
+        if (confirm(`Are you sure you want to suspend ${serviceName}?`)) {
+          alert(`${serviceName} would be suspended here`);
+        }
+      }
+
+      // Delete service (placeholder function)
+      function deleteService(serviceName) {
+        if (confirm(`Are you sure you want to delete ${serviceName}?`)) {
+          alert(`${serviceName} would be deleted here`);
+        }
+      }
+
+      // Update stats cards
+      function updateStats() {
+        const totalServices = servicesData.length;
+        const approvedServices = servicesData.filter(s => s.status === 'approved').length;
+        const pendingServices = servicesData.filter(s => s.status === 'pending').length;
+        const rejectedServices = servicesData.filter(s => s.status === 'rejected').length;
+        const suspendedServices = servicesData.filter(s => s.status === 'suspended').length;
+        
+        document.getElementById('totalServices').textContent = totalServices.toLocaleString();
+        document.getElementById('approvedServices').textContent = approvedServices.toLocaleString();
+        document.getElementById('pendingServices').textContent = pendingServices.toLocaleString();
+        document.getElementById('rejectedServices').textContent = rejectedServices.toLocaleString();
+      }
+    </script>
+
+    <!-- === inject footer ==== -->
+    <script>
+      fetch("/footer.html")
+        .then((res) => res.text())
+        .then((html) => {
+          document.getElementById("footer-placeholder").innerHTML = html;
+        });
+    </script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
+    <script src="./js/adminlte.js"></script>
+    <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
+    <script>
+      const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
+      const Default = {
+        scrollbarTheme: "os-theme-light",
+        scrollbarAutoHide: "leave",
+        scrollbarClickScroll: true,
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+        if (
+          sidebarWrapper &&
+          OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined
+        ) {
+          OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+            scrollbars: {
+              theme: Default.scrollbarTheme,
+              autoHide: Default.scrollbarAutoHide,
+              clickScroll: Default.scrollbarClickScroll,
+            },
+          });
+        }
+      });
+    </script>
+    <!--end::OverlayScrollbars Configure-->
+    <!-- Image path runtime fix -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Find the link tag for the main AdminLTE CSS file.
+        const cssLink = document.querySelector(
+          'link[href*="css/adminlte.css"]'
+        );
+        if (!cssLink) {
+          return; // Exit if the link isn't found
+        }
+        // Extract the base path from the CSS href.
+        // e.g., from "../css/adminlte.css", we get "../"
+        // e.g., from "./css/adminlte.css", we get "./"
+        const cssHref = cssLink.getAttribute("href");
+        const deploymentPath = cssHref.slice(
+          0,
+          cssHref.indexOf("css/adminlte.css")
+        );
+        // Find all images with absolute paths and fix them.
+        document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
+          const originalSrc = img.getAttribute("src");
+          if (originalSrc) {
+            const relativeSrc = originalSrc.slice(1); // Remove leading '/'
+            img.src = deploymentPath + relativeSrc;
+          }
+        });
+      });
+    </script>
+    
+    <script src="./js/sidebar-component.js"></script>
+    <!--end::Script-->
+  </body>
+  <!--end::Body-->
+</html>
