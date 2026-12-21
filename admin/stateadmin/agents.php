@@ -273,6 +273,7 @@ $totalRows = (int) $db->query("
 ")->fetchColumn();
 
 $totalPages = (int) ceil($totalRows / $perPage);
+$pager = paginate($totalRows, $perPage);
 
 /* =========================
 |  STATS
@@ -788,38 +789,7 @@ include "../../includes/stateadmin-sidebar.php";
                     </table>
                 </div>
 
-                <?php
-                $queryParams = $_GET;
-                ?>
-
-                <nav aria-label="Agent pagination">
-                    <ul class="pagination justify-content-end mt-3">
-
-                        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                            <a class="page-link"
-                                href="?<?= http_build_query(array_merge($queryParams, ['page' => $page - 1])) ?>">
-                                Previous
-                            </a>
-                        </li>
-
-                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                            <li class="page-item <?= $i === $page ? 'active' : '' ?>">
-                                <a class="page-link"
-                                    href="?<?= http_build_query(array_merge($queryParams, ['page' => $i])) ?>">
-                                    <?= $i ?>
-                                </a>
-                            </li>
-                        <?php endfor; ?>
-
-                        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                            <a class="page-link"
-                                href="?<?= http_build_query(array_merge($queryParams, ['page' => $page + 1])) ?>">
-                                Next
-                            </a>
-                        </li>
-
-                    </ul>
-                </nav>
+                <?= pagination_links($pager) ?>
 
             </div>
         </div>

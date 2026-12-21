@@ -71,6 +71,7 @@ $countStmt->execute($params);
 $totalServices = $countStmt->fetchColumn();
 
 $totalPages = ceil($totalServices / $limit);
+$pager = paginate((int) $totalServices, (int) $limit);
 
 /* ===============================
    SERVICES
@@ -651,28 +652,7 @@ include "../../includes/businessowner-sidebar.php";
 
         </div>
 
-        <!-- PAGINATION -->
-
-        <nav class="mt-4">
-
-            <ul class="pagination justify-content-center">
-
-                <?php for($p=1; $p <= $totalPages; $p++): ?>
-
-                <li class="page-item <?= $p==$page ? 'active' : '' ?>">
-
-                    <a class="page-link"
-                        href="?page=<?= $p ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($status) ?>&category=<?= urlencode($category) ?>">
-                        <?= $p ?>
-                    </a>
-
-                </li>
-
-                <?php endfor; ?>
-
-            </ul>
-
-        </nav>
+        <?= pagination_links($pager) ?>
 
     </div>
 

@@ -289,7 +289,7 @@ $allStates = $db->query("SELECT * FROM states ORDER BY name ASC")->fetchAll(PDO:
         <!-- Table -->
         <div class="table-wrapper">
             <div class="table-responsive">
-                <table class="table table-hover align-middle" id="lgasTable">
+                <table class="table table-hover align-middle" id="lgasTable" data-paginate="10">
                     <thead class="table-light">
                         <tr>
                             <th>LGA</th>

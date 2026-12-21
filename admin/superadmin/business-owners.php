@@ -115,17 +115,7 @@ $totalBusinesses = array_sum(array_map(fn($o) => max(1, $o['services_count']), $
         border: 2px solid #dee2e6;
     }
 
-    .pagination-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 20px;
-    }
 
-    .page-info {
-        color: #6c757d;
-        font-size: 0.9rem;
-    }
 
     .business-info {
         display: flex;
@@ -273,7 +263,7 @@ Export
         <div class="table-wrapper">
 <div class="table-responsive">
 
-<table class="table table-bordered align-middle">
+<table class="table table-bordered align-middle" data-paginate="10">
 
 <thead class="table-light">
 <tr>

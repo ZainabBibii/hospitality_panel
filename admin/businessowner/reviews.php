@@ -88,6 +88,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalRecords = $countStmt->fetchColumn();
 $totalPages = ceil($totalRecords / $limit);
+$pager = paginate((int) $totalRecords, (int) $limit);
 
 /* ===== FETCH DATA ===== */
 $stmt = $db->prepare("
@@ -279,17 +280,7 @@ include "../../includes/businessowner-sidebar.php";
         border: 2px solid #dee2e6;
     }
 
-    .pagination-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 20px;
-    }
 
-    .page-info {
-        color: #6c757d;
-        font-size: 0.9rem;
-    }
 
     .business-info {
         display: flex;
@@ -562,17 +553,7 @@ include "../../includes/businessowner-sidebar.php";
         </div>
     </div>
 
-    <!-- PAGINATION -->
-    <?php if ($totalPages > 1): ?>
-        <div class="d-flex justify-content-center mt-4">
-            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                <a class="btn btn-sm <?= $i == $page ? 'btn-primary' : 'btn-light' ?> mx-1"
-                    href="?<?= http_build_query(array_merge($_GET, ['page' => $i])) ?>">
-                    <?= $i ?>
-                </a>
-            <?php endfor; ?>
-        </div>
-    <?php endif; ?>
+    <?= pagination_links($pager) ?>
 
 </div>
 </main>

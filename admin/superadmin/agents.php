@@ -37,6 +37,10 @@ if (!empty($lga_filter)) {
 
 $where_sql = implode(" AND ", $where);
 
+$countStmt = $db->prepare("SELECT COUNT(*) FROM users u WHERE $where_sql");
+$countStmt->execute($params);
+$pager = paginate((int) $countStmt->fetchColumn());
+
 // Fetch Users with status and performance
 $stmt = $db->prepare("
 SELECT
@@ -67,6 +71,7 @@ LEFT JOIN services sv ON sv.state_id = u.state_id
 WHERE $where_sql
 GROUP BY u.id
 ORDER BY u.id DESC
+LIMIT {$pager['limit']} OFFSET {$pager['offset']}
 ");
 $stmt->execute($params);
 $agents = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -297,6 +302,8 @@ Delete
 </table>
 
 </div>
+
+<?= pagination_links($pager) ?>
 
 
 </div>

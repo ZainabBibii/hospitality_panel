@@ -52,6 +52,7 @@ $totalRows = $db->query("
 ")->fetchColumn();
 
 $totalPages = max(1, ceil($totalRows / $limit));
+$revenuePager = paginate((int) $totalRows, $limit, 'page');
 
 /* =====================
    DROPDOWNS
@@ -115,6 +116,7 @@ $serviceTotalRows = $db->query("
 ")->fetchColumn();
 
 $serviceTotalPages = max(1, ceil($serviceTotalRows / $serviceLimit));
+$servicePager = paginate((int) $serviceTotalRows, $serviceLimit, 'spage');
 
 /* =====================
    SERVICE KPIs
@@ -236,6 +238,7 @@ WHERE 1=1
 ")->fetchColumn();
 
 $agentTotalPages = max(1, ceil($agentTotalRows / $agentLimit));
+$agentPager = paginate((int) $agentTotalRows, $agentLimit, 'apage');
 
 /* =====================================================
    AGENT KPI (TOTAL INSPECTIONS)
@@ -732,33 +735,7 @@ include "../../includes/superadmin-sidebar.php";
                             </tbody>
                         </table>
 
-                        <div class="flex items-center justify-center p-4 border-t border-black/10 dark:border-white/10">
-                            <nav class="flex items-center gap-1">
-
-                                <?php if ($page > 1): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full hover:bg-primary/10 dark:hover:bg-primary/20"
-                                        href="?<?= http_build_query(array_merge($_GET, ['page' => $page - 1])) ?>">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </a>
-                                <?php endif; ?>
-
-                                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full
-                <?= $i == $page ? 'bg-primary text-white' : 'hover:bg-primary/10 dark:hover:bg-primary/20' ?>
-                font-medium text-sm" href="?<?= http_build_query(array_merge($_GET, ['page' => $i])) ?>">
-                                        <?= $i ?>
-                                    </a>
-                                <?php endfor; ?>
-
-                                <?php if ($page < $totalPages): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full hover:bg-primary/10 dark:hover:bg-primary/20"
-                                        href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                <?php endif; ?>
-
-                            </nav>
-                        </div>
+                        <?= pagination_links($revenuePager, '', 'tailwind') ?>
                     </div>
                 </div>
             </section>
@@ -946,34 +923,7 @@ include "../../includes/superadmin-sidebar.php";
                             </tbody>
                         </table>
 
-                        <!-- Pagination -->
-                        <div class="flex items-center justify-center p-4 border-t border-black/10 dark:border-white/10">
-                            <nav class="flex items-center gap-1">
-
-                                <?php if ($servicePage > 1): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full hover:bg-primary/10 dark:hover:bg-primary/20"
-                                        href="?<?= http_build_query(array_merge($_GET, ['spage' => $servicePage - 1])) ?>">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </a>
-                                <?php endif; ?>
-
-                                <?php for ($i = 1; $i <= $serviceTotalPages; $i++): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full
-                <?= $i == $servicePage ? 'bg-primary text-white' : 'hover:bg-primary/10 dark:hover:bg-primary/20' ?>
-                font-medium text-sm" href="?<?= http_build_query(array_merge($_GET, ['spage' => $i])) ?>">
-                                        <?= $i ?>
-                                    </a>
-                                <?php endfor; ?>
-
-                                <?php if ($servicePage < $serviceTotalPages): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full hover:bg-primary/10 dark:hover:bg-primary/20"
-                                        href="?<?= http_build_query(array_merge($_GET, ['spage' => $servicePage + 1])) ?>">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                <?php endif; ?>
-
-                            </nav>
-                        </div>
+                        <?= pagination_links($servicePager, '', 'tailwind') ?>
 
                     </div>
             </section>
@@ -1136,34 +1086,7 @@ include "../../includes/superadmin-sidebar.php";
                             </tbody>
                         </table>
 
-                        <!-- Pagination -->
-                        <div class="flex items-center justify-center p-4 border-t border-black/10 dark:border-white/10">
-                            <nav class="flex items-center gap-1">
-
-                                <?php if ($agentPage > 1): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full hover:bg-primary/10 dark:hover:bg-primary/20"
-                                        href="?<?= http_build_query(array_merge($_GET, ['apage' => $agentPage - 1])) ?>">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </a>
-                                <?php endif; ?>
-
-                                <?php for ($i = 1; $i <= $agentTotalPages; $i++): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full
-                <?= $i == $agentPage ? 'bg-primary text-white' : 'hover:bg-primary/10 dark:hover:bg-primary/20' ?>
-                font-medium text-sm" href="?<?= http_build_query(array_merge($_GET, ['apage' => $i])) ?>">
-                                        <?= $i ?>
-                                    </a>
-                                <?php endfor; ?>
-
-                                <?php if ($agentPage < $agentTotalPages): ?>
-                                    <a class="flex size-8 items-center justify-center rounded-full hover:bg-primary/10 dark:hover:bg-primary/20"
-                                        href="?<?= http_build_query(array_merge($_GET, ['apage' => $agentPage + 1])) ?>">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                <?php endif; ?>
-
-                            </nav>
-                        </div>
+                        <?= pagination_links($agentPager, '', 'tailwind') ?>
 
                     </div>
                 </div>

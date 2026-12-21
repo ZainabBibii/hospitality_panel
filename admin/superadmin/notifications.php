@@ -230,7 +230,7 @@ if (!empty($_GET['f_to'])) {
 
 $whereSQL = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-$stmt = $db->prepare("
+[$history, $historyPager] = paginate_query($db, "
     SELECT
         nl.id,
         nl.channel,
@@ -260,10 +260,7 @@ $stmt = $db->prepare("
     $whereSQL
     GROUP BY nl.id
     ORDER BY nl.created_at DESC
-");
-
-$stmt->execute($params);
-$history = $stmt->fetchAll(PDO::FETCH_ASSOC);
+", $params, PAGINATION_PER_PAGE, 'hpage');
 
 
 
@@ -1014,6 +1011,7 @@ include "../../includes/superadmin-sidebar.php";
                                     </tbody>
                                 </table>
                             </div>
+                            <?= pagination_links($historyPager, 'bulk') ?>
 
                         </div>
                     </div>
@@ -1364,4 +1362,5 @@ include "../../includes/superadmin-sidebar.php";
 </script>
 
 
+<?= pagination_tab_script() ?>
 <?php include "../../includes/footer.php"; ?>

@@ -318,7 +318,7 @@ data-bs-toggle="dropdown">
 <div class="table-wrapper">
 <div class="table-responsive">
 
-<table class="table table-hover align-middle">
+<table class="table table-hover align-middle" data-paginate="10">
 
 <thead class="table-light">
 <tr>

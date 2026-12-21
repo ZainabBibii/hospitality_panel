@@ -56,6 +56,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalRows = $countStmt->fetchColumn();
 $totalPages = ceil($totalRows / $limit);
+$pager = paginate((int) $totalRows, (int) $limit);
 
 /* ======================================================
    FETCH BOOKINGS
@@ -424,18 +425,7 @@ include "../../includes/businessowner-sidebar.php";
         </div>
     </div>
 
-    <!-- PAGINATION -->
-    <nav>
-        <ul class="pagination">
-            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                <li class="page-item <?= $i == $page ? 'active' : '' ?>">
-                    <a class="page-link" href="?page=<?= $i ?>">
-                        <?= $i ?>
-                    </a>
-                </li>
-            <?php endfor; ?>
-        </ul>
-    </nav>
+    <?= pagination_links($pager) ?>
 </div>
 </main>
 

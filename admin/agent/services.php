@@ -493,7 +493,7 @@ LIMIT %d OFFSET %d
 ";
 
 /* Pagination */
-[$page, $perPage] = pagination_params(10, 50);
+[, $perPage] = pagination_params(10, 50);
 $countStmt = $db->prepare("
     SELECT COUNT(*)
     FROM services s
@@ -501,9 +501,8 @@ $countStmt = $db->prepare("
     WHERE " . implode(" AND ", $where));
 $countStmt->execute($params);
 $servicesTotal = (int) $countStmt->fetchColumn();
-$servicesPages = max(1, (int) ceil($servicesTotal / $perPage));
-$page = min($page, $servicesPages);
-$offset = ($page - 1) * $perPage;
+$pager = paginate($servicesTotal, $perPage);
+[$page, $servicesPages, $offset] = [$pager['page'], $pager['pages'], $pager['offset']];
 
 $stmt = $db->prepare(sprintf($sql, $perPage, $offset));
 $stmt->execute($params);
@@ -1126,14 +1125,7 @@ include "../../includes/agent-sidebar.php";
                             </table>
 
                         </div>
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-                            <small class="text-muted">
-                                <?php if ($servicesTotal): ?>
-                                    Showing <?= $offset + 1 ?>&ndash;<?= $offset + count($services) ?> of <?= $servicesTotal ?> businesses
-                                <?php endif; ?>
-                            </small>
-                            <?= render_pagination($page, $servicesPages) ?>
-                        </div>
+                        <?= pagination_links($pager) ?>
                     </div>
                 </div>
             </div>

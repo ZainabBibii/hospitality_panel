@@ -427,8 +427,6 @@ if (!empty($_GET['lga_id']) && ctype_digit((string) $_GET['lga_id'])) {
 $filterSql = implode(' AND ', $filterWhere);
 
 /* Pagination */
-$perPage = 10;
-$page = max(1, (int) ($_GET['page'] ?? 1));
 
 $countStmt = $db->prepare("
     SELECT COUNT(*)
@@ -438,9 +436,8 @@ $countStmt = $db->prepare("
 ");
 $countStmt->execute($filterParams);
 $totalServices = (int) $countStmt->fetchColumn();
-$totalPages = max(1, (int) ceil($totalServices / $perPage));
-$page = min($page, $totalPages);
-$offset = ($page - 1) * $perPage;
+$pager = paginate($totalServices);
+[$page, $totalPages, $perPage, $offset] = [$pager['page'], $pager['pages'], $pager['limit'], $pager['offset']];
 
 $services = $db->prepare("
     SELECT 
@@ -1124,16 +1121,7 @@ VIEW MODAL BEAUTIFUL DESIGN
                             </table>
                         </div>
 
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-                            <small class="text-muted">
-                                <?php if ($totalServices): ?>
-                                    Showing <?= $offset + 1 ?>–<?= min($offset + $perPage, $totalServices) ?> of <?= $totalServices ?> businesses
-                                <?php else: ?>
-                                    No businesses match these filters
-                                <?php endif; ?>
-                            </small>
-                            <?= render_pagination($page, $totalPages) ?>
-                        </div>
+                        <?= pagination_links($pager) ?>
                     </div>
                 </div>
             </div>

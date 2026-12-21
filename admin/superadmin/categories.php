@@ -157,7 +157,7 @@ tr:hover .action-btns a {
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0" data-paginate="10">
                         <thead class="table-light">
                             <tr>
                                 <th width="60">#</th>

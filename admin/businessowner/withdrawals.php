@@ -115,6 +115,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalRecords = $countStmt->fetchColumn();
 $totalPages = ceil($totalRecords / $limit);
+$pager = paginate((int) $totalRecords, (int) $limit);
 
 /* ===== FETCH PAGINATED RESULTS ===== */
 $stmt = $db->prepare("
@@ -298,33 +299,7 @@ include "../../includes/businessowner-sidebar.php";
             </tbody>
         </table>
 
-        <?php if($totalPages > 1): ?>
-<div class="flex justify-center items-center gap-2 p-6 border-t border-black/10">
-
-    <?php if($page > 1): ?>
-        <a class="px-3 py-1 rounded-lg bg-gray-200 dark:bg-gray-700"
-           href="?<?= http_build_query(array_merge($_GET, ['page'=>$page-1])) ?>">
-            Prev
-        </a>
-    <?php endif; ?>
-
-    <?php for($i=1; $i <= $totalPages; $i++): ?>
-        <a class="px-3 py-1 rounded-lg 
-            <?= $i == $page ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700' ?>"
-           href="?<?= http_build_query(array_merge($_GET, ['page'=>$i])) ?>">
-            <?= $i ?>
-        </a>
-    <?php endfor; ?>
-
-    <?php if($page < $totalPages): ?>
-        <a class="px-3 py-1 rounded-lg bg-gray-200 dark:bg-gray-700"
-           href="?<?= http_build_query(array_merge($_GET, ['page'=>$page+1])) ?>">
-            Next
-        </a>
-    <?php endif; ?>
-
-</div>
-<?php endif; ?>
+        <?= pagination_links($pager, '', 'tailwind') ?>
     </div>
 
 </div>

@@ -39,6 +39,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalRows = (int) $countStmt->fetchColumn();
 $totalPages = ceil($totalRows / $limit);
+$pager = paginate((int) $totalRows, (int) $limit);
 
 
 
@@ -506,18 +507,7 @@ require_once "../../includes/agent-sidebar.php";
                             <?php endif; ?>
                         </tbody>
                     </table>
-                    <nav class="mt-3">
-                        <ul class="pagination justify-content-end">
-                            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                                <li class="page-item <?= $i == $page ? 'active' : '' ?>">
-                                    <a class="page-link"
-                                        href="?page=<?= $i ?>&status=<?= $statusFilter ?>&category=<?= $categoryFilter ?>&lga=<?= $lgaFilter ?>">
-                                        <?= $i ?>
-                                    </a>
-                                </li>
-                            <?php endfor; ?>
-                        </ul>
-                    </nav>
+                    <?= pagination_links($pager) ?>
 
                 </div>
             </div>

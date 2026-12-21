@@ -114,6 +114,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalRows = (int) $countStmt->fetchColumn();
 $totalPages = ceil($totalRows / $limit);
+$pager = paginate((int) $totalRows, (int) $limit);
 
 /* FETCH */
 $stmt = $db->prepare("
@@ -372,38 +373,7 @@ include "../../includes/agent-sidebar.php";
         </div>
 
 
-        <?php if ($totalPages > 1): ?>
-
-        <div class="d-flex justify-content-between align-items-center mt-3">
-
-            <div class="text-muted small">
-                Page <?= $page ?> of <?= $totalPages ?>
-            </div>
-
-            <nav>
-                <ul class="pagination pagination-sm mb-0">
-
-                    <?php for($i=1;$i<=$totalPages;$i++): ?>
-
-                        <li class="page-item <?= $i==$page?'active':'' ?>">
-
-                            <a class="page-link"
-                               href="?page=<?= $i ?>&state_id=<?= $filterState ?>">
-
-                               <?= $i ?>
-
-                            </a>
-
-                        </li>
-
-                    <?php endfor; ?>
-
-                </ul>
-            </nav>
-
-        </div>
-
-        <?php endif; ?>
+        <?= pagination_links($pager) ?>
 
     </div>
 </div>

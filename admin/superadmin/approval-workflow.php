@@ -34,6 +34,7 @@ $countStmt->execute();
 $totalServices = (int) $countStmt->fetchColumn();
 
 $totalPages = (int) ceil($totalServices / $perPage);
+$pager = paginate($totalServices, $perPage);
 
 /* ===============================
    FETCH SERVICES (PAGINATED)
@@ -141,17 +142,7 @@ $stats = $db->query("
         border: 2px solid #dee2e6;
     }
 
-    .pagination-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 20px;
-    }
 
-    .page-info {
-        color: #6c757d;
-        font-size: 0.9rem;
-    }
 
     .business-info {
         display: flex;
@@ -298,16 +289,7 @@ $stats = $db->query("
             </table>
         </div>
 
-        <!-- PAGINATION -->
-        <nav>
-            <ul class="pagination justify-content-center mt-4">
-                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                    <li class="page-item <?= $p == $page ? 'active' : '' ?>">
-                        <a class="page-link" href="?page=<?= $p ?>"><?= $p ?></a>
-                    </li>
-                <?php endfor; ?>
-            </ul>
-        </nav>
+        <?= pagination_links($pager) ?>
 
     </div>
 </div>

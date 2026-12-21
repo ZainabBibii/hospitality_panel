@@ -54,6 +54,7 @@ $countStmt = $db->prepare($countSql);
 $countStmt->execute($params);
 $totalRecords = (int) $countStmt->fetchColumn();
 $totalPages = (int) ceil($totalRecords / $perPage);
+$pager = paginate($totalRecords, $perPage);
 
 /* =========================
    DATA QUERY
@@ -577,20 +578,7 @@ function renderStars($rating)
 
     <div class="d-flex justify-content-end">
 
-        <!-- PAGINATION -->
-        <?php if ($totalPages > 1): ?>
-            <nav class="mt-3">
-                <ul class="pagination pagination-sm justify-content-end">
-                    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                        <li class="page-item <?= $i == $page ? 'active' : '' ?>">
-                            <a class="page-link" href="?<?= http_build_query(array_merge($_GET, ['page' => $i])) ?>">
-                                <?= $i ?>
-                            </a>
-                        </li>
-                    <?php endfor; ?>
-                </ul>
-            </nav>
-        <?php endif; ?>
+        <?= pagination_links($pager) ?>
 
     </div>
     <div class="modal fade" id="serviceViewModal" tabindex="-1">

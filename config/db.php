@@ -17,6 +17,7 @@ try {
 
 require_once __DIR__ . "/db_helpers.php";
 require_once __DIR__ . "/helpers.php";
+require_once __DIR__ . "/pagination.php";
 
 // Apply pending schema upgrades (no-op after the first successful run).
 require_once __DIR__ . "/schema.php";

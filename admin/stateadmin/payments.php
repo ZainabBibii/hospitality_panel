@@ -646,6 +646,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalRows = $countStmt->fetchColumn();
 $totalPages = ceil($totalRows / $limit);
+$pager = paginate((int) $totalRows, (int) $limit);
 
 /* DATA */
 $stmt = $db->prepare("
@@ -1355,17 +1356,7 @@ include "../../includes/stateadmin-sidebar.php";
 
                 </div>
 
-                <nav>
-                    <ul class="pagination justify-content-end">
-                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                            <li class="page-item <?= $i == $page ? 'active' : '' ?>">
-                                <a class="page-link" href="?<?= http_build_query(array_merge($_GET, ['page' => $i])) ?>">
-                                    <?= $i ?>
-                                </a>
-                            </li>
-                        <?php endfor; ?>
-                    </ul>
-                </nav>
+                <?= pagination_links($pager) ?>
 
             </div>
         </div>

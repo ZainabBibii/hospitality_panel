@@ -67,6 +67,7 @@ $countStmt = $db->prepare($countSql);
 $countStmt->execute($params);
 $totalRecords = (int)$countStmt->fetchColumn();
 $totalPages = max(1, ceil($totalRecords / $limit));
+$pager = paginate($totalRecords, (int) $limit);
 
 /* ================================
    MAIN QUERY (CORRECT SOURCE)
@@ -237,17 +238,7 @@ $gateways = $db->query("
     border: 2px solid #dee2e6;
   }
 
-  .pagination-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 20px;
-  }
 
-  .page-info {
-    color: #6c757d;
-    font-size: 0.9rem;
-  }
 
   .business-info {
     display: flex;
@@ -583,29 +574,7 @@ $gateways = $db->query("
 
     </table>
 
-    <!-- PAGINATION -->
-    <?php if ($totalPages > 1): ?>
-    <div class="pagination-container mt-3">
-      <div class="page-info">
-        Showing <?= $offset + 1 ?> –
-        <?= min($offset + $limit, $totalRecords) ?>
-        of <?= $totalRecords ?> records
-      </div>
-
-      <nav>
-        <ul class="pagination pagination-sm mb-0">
-          <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-          <li class="page-item <?= $p == $page ? 'active' : '' ?>">
-            <a class="page-link"
-               href="?<?= http_build_query(array_merge($_GET, ['page' => $p])) ?>">
-              <?= $p ?>
-            </a>
-          </li>
-          <?php endfor; ?>
-        </ul>
-      </nav>
-    </div>
-    <?php endif; ?>
+    <?= pagination_links($pager) ?>
 
   </div>
 </div>

@@ -81,49 +81,6 @@ function pagination_meta(int $page, int $perPage, int $total): array
     ];
 }
 
-/**
- * Renders Bootstrap pagination links that keep the current query string.
- * $param is the query parameter that carries the page number.
- */
-function render_pagination(int $page, int $totalPages, string $param = 'page'): string
-{
-    if ($totalPages <= 1) {
-        return '';
-    }
-
-    $link = function (int $p) use ($param): string {
-        $query = array_merge($_GET, [$param => $p]);
-        return '?' . htmlspecialchars(http_build_query($query), ENT_QUOTES, 'UTF-8');
-    };
-
-    $html = '<nav aria-label="Pagination"><ul class="pagination pagination-sm justify-content-end mb-0">';
-
-    $html .= '<li class="page-item ' . ($page <= 1 ? 'disabled' : '') . '">'
-        . '<a class="page-link" href="' . $link(max(1, $page - 1)) . '">&laquo; Prev</a></li>';
-
-    // Compact window: 1 … (p-2 … p+2) … last
-    $window = 2;
-    $last = 0;
-    for ($i = 1; $i <= $totalPages; $i++) {
-        $inWindow = $i === 1 || $i === $totalPages || ($i >= $page - $window && $i <= $page + $window);
-        if (!$inWindow) {
-            continue;
-        }
-        if ($last && $i - $last > 1) {
-            $html .= '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>';
-        }
-        $html .= '<li class="page-item ' . ($i === $page ? 'active' : '') . '">'
-            . '<a class="page-link" href="' . $link($i) . '">' . $i . '</a></li>';
-        $last = $i;
-    }
-
-    $html .= '<li class="page-item ' . ($page >= $totalPages ? 'disabled' : '') . '">'
-        . '<a class="page-link" href="' . $link(min($totalPages, $page + 1)) . '">Next &raquo;</a></li>';
-
-    $html .= '</ul></nav>';
-
-    return $html;
-}
 
 /* =====================================================
    API ROW NORMALISATION

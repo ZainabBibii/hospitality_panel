@@ -266,6 +266,7 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $total = (int)$countStmt->fetchColumn();
 $totalPages = max(1,ceil($total/$perPage));
+$pager = paginate($total, $perPage);
 
 
 /* =========================================================
@@ -337,15 +338,6 @@ function renderStars($rating){
 }
 
 
-/* =========================================================
-   KEEP FILTERS DURING PAGINATION
-========================================================= */
-
-$queryString=$_GET;
-unset($queryString['page']);
-
-$qs=http_build_query($queryString);
-$qs=$qs ? "&".$qs : "";
 ?>
 
 <style>
@@ -548,39 +540,7 @@ if (isset($_SESSION['error'])) {
 </div>
 
 
-<div class="card-footer d-flex justify-content-center">
-
-<nav>
-
-<ul class="pagination mb-0">
-
-<li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-<a class="page-link" href="?page=<?= $page - 1 ?><?= $qs ?>">
-&laquo;
-</a>
-</li>
-
-<?php for ($p = 1; $p <= $totalPages; $p++): ?>
-
-<li class="page-item <?= $p === $page ? 'active' : '' ?>">
-<a class="page-link" href="?page=<?= $p ?><?= $qs ?>">
-<?= $p ?>
-</a>
-</li>
-
-<?php endfor; ?>
-
-<li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-<a class="page-link" href="?page=<?= $page + 1 ?><?= $qs ?>">
-&raquo;
-</a>
-</li>
-
-</ul>
-
-</nav>
-
-</div>
+<div class="card-footer bg-white"><?= pagination_links($pager) ?></div>
 
 </div>
 

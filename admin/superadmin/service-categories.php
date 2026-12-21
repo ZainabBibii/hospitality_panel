@@ -83,6 +83,7 @@ $categories = $db->query("
     GROUP BY c.id
     ORDER BY c.created_at DESC
 ")->fetchAll(PDO::FETCH_ASSOC);
+[$categories, $pager] = paginate_array($categories);
 
 include "../../includes/header.php";
 include "../../includes/superadmin-sidebar.php";
@@ -142,6 +143,8 @@ include "../../includes/superadmin-sidebar.php";
             </tbody>
         </table>
     </div>
+
+<?= pagination_links($pager) ?>
 </div>
 
 <!-- ===============================

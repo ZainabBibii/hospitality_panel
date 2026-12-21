@@ -121,8 +121,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
 /* ================= TAB DATA ================= */
 
-// All Services
-$services = $db->query("
+// All Services (?ssearch= searches every page; typing still filters the visible rows)
+$serviceSearch = trim((string) ($_GET['ssearch'] ?? ''));
+$serviceWhere = $serviceSearch !== '' ? "WHERE s.business_name LIKE :q OR u.full_name LIKE :q2" : "";
+$serviceParams = $serviceSearch !== '' ? ['q' => "%$serviceSearch%", 'q2' => "%$serviceSearch%"] : [];
+[$services, $servicesPager] = paginate_query($db, "
     SELECT 
         s.id,
         s.business_name,
@@ -132,11 +135,12 @@ $services = $db->query("
         u.full_name AS customer_name
     FROM services s
     LEFT JOIN users u ON u.id = s.owner_id
+    $serviceWhere
     ORDER BY s.id DESC
-")->fetchAll(PDO::FETCH_ASSOC);
+", $serviceParams, PAGINATION_PER_PAGE, 'spage');
 
 // Transactions
-$transactions = $db->query("
+[$transactions, $transactionsPager] = paginate_query($db, "
     SELECT 
         t.id,
         t.type,
@@ -147,9 +151,9 @@ $transactions = $db->query("
     FROM transactions t
     LEFT JOIN services s ON s.id = t.service_id
     ORDER BY t.id DESC
-")->fetchAll(PDO::FETCH_ASSOC);
+", [], PAGINATION_PER_PAGE, 'tpage');
 
-$payouts = $db->query("
+[$payouts, $payoutsPager] = paginate_query($db, "
     SELECT 
         pr.id            AS request_id,
         pr.amount        AS request_amount,
@@ -170,12 +174,12 @@ $payouts = $db->query("
     LEFT JOIN users u 
         ON u.id = pr.owner_id
     ORDER BY pr.id DESC
-")->fetchAll(PDO::FETCH_ASSOC);
+", [], PAGINATION_PER_PAGE, 'ppage');
 
 
 
 // Refunds (derived)
-$refunds = $db->query("
+[$refunds, $refundsPager] = paginate_query($db, "
     SELECT 
         t.id,
         t.service_id,
@@ -187,7 +191,7 @@ $refunds = $db->query("
     LEFT JOIN users u ON u.id = t.owner_id
     WHERE t.type = 'refund'
     ORDER BY t.id DESC
-")->fetchAll(PDO::FETCH_ASSOC);
+", [], PAGINATION_PER_PAGE, 'rpage');
 
 $transactionTypes = $db->query("
     SELECT DISTINCT type 
@@ -235,8 +239,10 @@ include "../../includes/superadmin-sidebar.php";
             <div class="tab-pane fade show active" id="services" role="tabpanel">
                 <div class="d-flex justify-content-between mb-3">
                     <h5>All Platform Services</h5>
-                    <input type="text" class="form-control w-25" id="serviceSearchInput"
-                        placeholder="Search services...">
+                    <form method="get" class="w-25" action="#services">
+                        <input type="text" class="form-control" id="serviceSearchInput" name="ssearch"
+                            value="<?= esc($serviceSearch) ?>" placeholder="Search services...">
+                    </form>
                 </div>
 
                 <div class="table-responsive">
@@ -296,6 +302,7 @@ include "../../includes/superadmin-sidebar.php";
                         </tbody>
                     </table>
                 </div>
+                    <?= pagination_links($servicesPager, 'services') ?>
             </div>
 
 
@@ -343,6 +350,7 @@ include "../../includes/superadmin-sidebar.php";
                         </tbody>
                     </table>
                 </div>
+                    <?= pagination_links($transactionsPager, 'transactions') ?>
             </div>
 
 
@@ -408,6 +416,7 @@ include "../../includes/superadmin-sidebar.php";
 
                     </table>
                 </div>
+                    <?= pagination_links($payoutsPager, 'payouts') ?>
             </div>
 
 
@@ -492,6 +501,7 @@ include "../../includes/superadmin-sidebar.php";
                         </tbody>
                     </table>
                 </div>
+                    <?= pagination_links($refundsPager, 'refunds') ?>
             </div>
 
         </div> <!-- tab-content -->
@@ -826,4 +836,5 @@ include "../../includes/superadmin-sidebar.php";
 </script>
 
 
+<?= pagination_tab_script() ?>
 <?php include "../../includes/footer.php"; ?>

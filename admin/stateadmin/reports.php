@@ -9,7 +9,6 @@ require_once  '../../vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use TCPDF;
 
 
 $stateId = $_SESSION['state_id'] ?? null;
@@ -257,6 +256,7 @@ $businessStmt = $db->prepare("
 ");
 $businessStmt->execute([$fromDate, $toDate, $stateId]);
 $businesses = $businessStmt->fetchAll(PDO::FETCH_ASSOC);
+[$businesses, $businessesPager] = paginate_array($businesses, PAGINATION_PER_PAGE, 'bpage');
 
 function businessStatusBadge($status)
 {
@@ -291,6 +291,7 @@ $paymentsStmt = $db->prepare("
 ");
 $paymentsStmt->execute([$stateId, $fromDate, $toDate]);
 $payments = $paymentsStmt->fetchAll(PDO::FETCH_ASSOC);
+[$payments, $paymentsPager] = paginate_array($payments, PAGINATION_PER_PAGE, 'ppage');
 
 // Totals
 $totalGross = 0;
@@ -342,6 +343,7 @@ $agentsStmt = $db->prepare("
 ");
 $agentsStmt->execute([$fromDate, $toDate, $stateId]);
 $agents = $agentsStmt->fetchAll(PDO::FETCH_ASSOC);
+[$agents, $agentsPager] = paginate_array($agents, PAGINATION_PER_PAGE, 'apage');
 
 function agentStatusBadge($status)
 {
@@ -1069,6 +1071,7 @@ include "../../includes/stateadmin-sidebar.php";
                                 </tbody>
                             </table>
                         </div>
+                        <?= pagination_links($businessesPager, 'businesses') ?>
                     </div>
                 </div>
             </div>
@@ -1157,6 +1160,7 @@ include "../../includes/stateadmin-sidebar.php";
                                 </tfoot>
                             </table>
                         </div>
+                        <?= pagination_links($paymentsPager, 'payments') ?>
                     </div>
                 </div>
             </div>
@@ -1227,6 +1231,7 @@ include "../../includes/stateadmin-sidebar.php";
                                 </tbody>
                             </table>
                         </div>
+                        <?= pagination_links($agentsPager, 'agents') ?>
                     </div>
                 </div>
             </div>
@@ -1651,4 +1656,5 @@ include "../../includes/stateadmin-sidebar.php";
             });
         </script>
 
+        <?= pagination_tab_script() ?>
         <?php include "../../includes/footer.php"; ?>

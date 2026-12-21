@@ -19,6 +19,7 @@ $totalRows = (int) $db->query("
 ")->fetchColumn();
 
 $totalPages = ceil($totalRows / $perPage);
+$pager = paginate($totalRows, $perPage);
 
 
 /* =====================================================
@@ -786,30 +787,7 @@ include "../../includes/superadmin-sidebar.php";
                 </div>
             </div>
 
-            <!-- Pagination (UI only for now, same UX) -->
-            <div class="card-footer bg-white">
-                <nav>
-                    <ul class="pagination justify-content-center mb-0">
-
-                        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?page=<?= $page - 1 ?>">Previous</a>
-                        </li>
-
-                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                            <li class="page-item <?= $i === $page ? 'active' : '' ?>">
-                                <a class="page-link" href="?page=<?= $i ?>">
-                                    <?= $i ?>
-                                </a>
-                            </li>
-                        <?php endfor; ?>
-
-                        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?page=<?= $page + 1 ?>">Next</a>
-                        </li>
-
-                    </ul>
-                </nav>
-            </div>
+            <div class="card-footer bg-white"><?= pagination_links($pager) ?></div>
 
         </div>
 

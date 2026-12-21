@@ -144,6 +144,7 @@ $facilities = $db->query("
     GROUP BY f.id
     ORDER BY f.name ASC
 ")->fetchAll(PDO::FETCH_ASSOC);
+[$facilities, $pager] = paginate_array($facilities);
 
 $facilityCategoryMap = $db->query("
     SELECT DISTINCT sf.facility_id, s.category_id
@@ -218,6 +219,8 @@ include "../../includes/superadmin-sidebar.php";
             </tbody>
         </table>
     </div>
+
+<?= pagination_links($pager) ?>
 </div>
 
 <div class="modal fade" id="addFacilityModal" tabindex="-1">
