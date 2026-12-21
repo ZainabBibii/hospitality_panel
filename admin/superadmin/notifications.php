@@ -3,6 +3,7 @@ $page_title = "Notifications Management";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$historyOrder = sort_order(['date' => 'nl.created_at', 'channel' => 'nl.channel', 'audience' => 'audience', 'status' => 'nl.status', 'recipients' => 'recipients'], '-date', 'hsort');
 require_once "../../admin/helpers/mailer.php";
 
 /* =====================================================
@@ -228,6 +229,11 @@ if (!empty($_GET['f_to'])) {
     $params[] = $_GET['f_to'];
 }
 
+[$searchSql, $searchParams] = search_sql(['nl.channel', 'nl.status', 'st.name', 'lg.name', 'r.name'], 'hq', true);
+if ($searchSql) {
+    $where[] = $searchSql;
+    $params = array_merge($params, $searchParams);
+}
 $whereSQL = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
 [$history, $historyPager] = paginate_query($db, "
@@ -259,7 +265,7 @@ $whereSQL = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
     $whereSQL
     GROUP BY nl.id
-    ORDER BY nl.created_at DESC
+    ORDER BY {$historyOrder}
 ", $params, PAGINATION_PER_PAGE, 'hpage');
 
 
@@ -978,14 +984,14 @@ include "../../includes/superadmin-sidebar.php";
                             <h6 class="mt-4 mb-3">Notification History</h6>
 
                             <div class="table-responsive">
-                                <table class="table table-bordered">
+                                <table data-sort-default="-date" data-sort-param="hsort" data-page-param="hpage" data-search-param="hq" class="table table-bordered">
                                     <thead>
                                         <tr>
-                                            <th>Date</th>
-                                            <th>Channel</th>
-                                            <th>Audience</th>
-                                            <th>Status</th>
-                                            <th>Recipients</th>
+                                            <th data-sort-key="date">Date</th>
+                                            <th data-sort-key="channel">Channel</th>
+                                            <th data-sort-key="audience">Audience</th>
+                                            <th data-sort-key="status">Status</th>
+                                            <th data-sort-key="recipients">Recipients</th>
                                         </tr>
                                     </thead>
                                     <tbody>

@@ -6,6 +6,7 @@ require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 
 require_once "../../config/db.php";
+$servicesOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'category' => 'category_name', 'location' => 'lga_name', 'fee' => 's.registration_fee', 'views' => 'total_views', 'bookings' => 'total_bookings', 'revenue' => 'total_revenue', 'rating' => 's.rating', 'status' => 's.status', 'public' => 's.is_public', 'payment' => 's.payment_status', 'created' => 's.created_at', 'updated' => 's.updated_at'], '-id');
 require_once "../../admin/helpers/certificate.php";
 
 $ownerId = $_SESSION['user_id'];
@@ -140,7 +141,7 @@ LEFT JOIN (
 
 $where
 
-ORDER BY s.id DESC
+ORDER BY {$servicesOrder}
 
 LIMIT $limit OFFSET $offset
 ");
@@ -367,26 +368,26 @@ include "../../includes/businessowner-sidebar.php";
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle">
+                <table data-sort-default="-id" class="table table-hover align-middle">
 
                     <thead class="table-light">
 
                         <tr>
 
-                            <th>#</th>
-                            <th>Services</th>
-                            <th>Category</th>
-                            <th>Location</th>
-                            <th>Fee</th>
-                            <th>Views</th>
-                            <th>Bookings</th>
-                            <th>Revenue</th>
-                            <th>Rating</th>
-                            <th>Status</th>
-                            <th>Public</th>
-                            <th>Payment</th>
-                            <th>Created</th>
-                            <th>Updated</th>
+                            <th data-sort-key="id">#</th>
+                            <th data-sort-key="name">Services</th>
+                            <th data-sort-key="category">Category</th>
+                            <th data-sort-key="location">Location</th>
+                            <th data-sort-key="fee">Fee</th>
+                            <th data-sort-key="views">Views</th>
+                            <th data-sort-key="bookings">Bookings</th>
+                            <th data-sort-key="revenue">Revenue</th>
+                            <th data-sort-key="rating">Rating</th>
+                            <th data-sort-key="status">Status</th>
+                            <th data-sort-key="public">Public</th>
+                            <th data-sort-key="payment">Payment</th>
+                            <th data-sort-key="created">Created</th>
+                            <th data-sort-key="updated">Updated</th>
                             <th class="text-center">Actions</th>
 
                         </tr>

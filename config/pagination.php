@@ -180,3 +180,102 @@ if (!function_exists('pagination_links')) {
             . '</nav>';
     }
 }
+
+/* =====================================================================
+   SERVER-SIDE SORTING AND SEARCH
+   Headers opt in with <th data-sort-key="key">; assets/js/table-tools.js
+   turns them into links (?sort=key ascending, ?sort=-key descending).
+   Only keys listed in $columns are accepted, so the URL can never inject SQL.
+===================================================================== */
+
+if (!function_exists('sort_key')) {
+    /** @return array{0: string, 1: bool} the requested key (or default) and whether it is descending */
+    function sort_key(array $columns, string $default, string $param = 'sort'): array
+    {
+        $raw = trim((string) ($_GET[$param] ?? ''));
+        $key = ltrim($raw, '-');
+        if (!isset($columns[$key])) {
+            $raw = $default;
+            $key = ltrim($default, '-');
+        }
+        return [$key, str_starts_with($raw, '-')];
+    }
+}
+
+if (!function_exists('sort_order')) {
+    /**
+     * ORDER BY expression for the requested column.
+     *
+     *     $orderBy = sort_order(['name' => 'u.full_name', 'created' => 'u.created_at'], '-created');
+     *     "... ORDER BY $orderBy LIMIT ..."
+     *
+     * $default: a key from $columns, prefixed with "-" for descending.
+     */
+    function sort_order(array $columns, string $default, string $param = 'sort'): string
+    {
+        [$key, $desc] = sort_key($columns, $default, $param);
+        return $columns[$key] . ($desc ? ' DESC' : ' ASC');
+    }
+}
+
+if (!function_exists('search_term')) {
+    function search_term(string $param = 'q'): string
+    {
+        return trim((string) ($_GET[$param] ?? ''));
+    }
+}
+
+if (!function_exists('search_sql')) {
+    /**
+     * Condition that matches the search term in any of $columns, or '' when
+     * nothing is searched. Pass $positional = true for queries that use "?".
+     *
+     *     [$searchSql, $searchParams] = search_sql(['u.full_name', 'u.email']);
+     *     if ($searchSql) { $where[] = $searchSql; $params += $searchParams; }
+     *
+     * @return array{0: string, 1: array}
+     */
+    function search_sql(array $columns, string $param = 'q', bool $positional = false): array
+    {
+        $term = search_term($param);
+        if ($term === '' || !$columns) {
+            return ['', []];
+        }
+
+        $like = '%' . addcslashes($term, "%_\\") . '%';
+        $parts = [];
+        $params = [];
+        foreach (array_values($columns) as $i => $column) {
+            if ($positional) {
+                $parts[] = "$column LIKE ?";
+                $params[] = $like;
+            } else {
+                $name = "search_{$param}_$i";
+                $parts[] = "$column LIKE :$name";
+                $params[$name] = $like;
+            }
+        }
+
+        return ['(' . implode(' OR ', $parts) . ')', $params];
+    }
+}
+
+if (!function_exists('search_rows')) {
+    /** Same as search_sql() for rows already loaded into an array ($fields: row fields to look in). */
+    function search_rows(array $rows, array $fields, string $param = 'q'): array
+    {
+        $lower = function_exists('mb_strtolower') ? 'mb_strtolower' : 'strtolower';
+        $term = $lower(search_term($param));
+        if ($term === '') {
+            return $rows;
+        }
+        return array_values(array_filter($rows, function ($row) use ($fields, $term, $lower) {
+            foreach ($fields as $field) {
+                if (str_contains($lower((string) ($row[$field] ?? '')), $term)) {
+                    return true;
+                }
+            }
+            return false;
+        }));
+    }
+}

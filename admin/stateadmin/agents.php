@@ -3,6 +3,7 @@ $page_title = "Agents Management";
 require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 require_once "../../config/db.php";
+$agentsOrder = sort_order(['id' => 'u.id', 'name' => 'u.full_name', 'username' => 'u.username', 'contact' => 'u.email', 'lga' => 'lga_name', 'businesses' => 'businesses_count', 'status' => 'u.status', 'performance' => 'avg_rating', 'created' => 'u.created_at'], '-created');
 require_once __DIR__ . "/../../admin/helpers/mailer.php";
 require_once __DIR__ . "/../../vendor/tcpdf/tcpdf.php";
 
@@ -343,7 +344,7 @@ $agents = $db->query("
     LEFT JOIN services s ON s.agent_id = u.id
     WHERE $whereSQL
     GROUP BY u.id
-    ORDER BY u.created_at DESC
+    ORDER BY {$agentsOrder}
     LIMIT {$perPage} OFFSET {$offset}
 ")->fetchAll(PDO::FETCH_ASSOC);
 
@@ -660,17 +661,17 @@ include "../../includes/stateadmin-sidebar.php";
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover" id="agentsTable">
+                    <table data-sort-default="-created" class="table table-hover" id="agentsTable">
                         <thead>
                             <tr>
-                                <th>#</th>
-                                <th>Agent Name</th>
-                                <th>UserName</th>
-                                <th>Contact</th>
-                                <th>LGA</th>
-                                <th>Businesses</th>
-                                <th>Status</th>
-                                <th>Performance</th>
+                                <th data-sort-key="id">#</th>
+                                <th data-sort-key="name">Agent Name</th>
+                                <th data-sort-key="username">UserName</th>
+                                <th data-sort-key="contact">Contact</th>
+                                <th data-sort-key="lga">LGA</th>
+                                <th data-sort-key="businesses">Businesses</th>
+                                <th data-sort-key="status">Status</th>
+                                <th data-sort-key="performance">Performance</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>

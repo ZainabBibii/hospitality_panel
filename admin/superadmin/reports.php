@@ -3,6 +3,9 @@ $page_title = "Reports & Analytics";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$agentReportOrder = sort_order(['date' => 's.created_at', 'state' => 'st.name', 'lga' => 'lg.name', 'classification' => 'c.name', 'agent' => 'u.full_name', 'revenue' => 's.registration_fee', 'status' => 's.status'], '-date', 'asort');
+$serviceOrder = sort_order(['date' => 's.created_at', 'state' => 'st.name', 'lga' => 'lg.name', 'classification' => 'c.name', 'agent' => 'u.full_name', 'revenue' => 's.registration_fee', 'status' => 's.status'], '-date', 'ssort');
+$revenueOrder = sort_order(['date' => 't.created_at', 'state' => 'state', 'lga' => 'lga', 'agent' => 'agent', 'business' => 's.business_name', 'category' => 'category', 'revenue' => 't.amount'], '-date', 'rsort');
 
 /* =====================
    FILTER INPUTS
@@ -74,7 +77,7 @@ $revenueRows = $db->query("
     JOIN lgas lg ON lg.id=s.lga_id
     WHERE t.status='paid'
     $dateCondition $stateCondition $categoryCondition
-    ORDER BY t.created_at DESC
+    ORDER BY {$revenueOrder}
     LIMIT $limit OFFSET $offset
 ")->fetchAll(PDO::FETCH_ASSOC);
 
@@ -150,7 +153,7 @@ $serviceRows = $db->query("
     JOIN users u ON u.id=s.agent_id
     WHERE 1=1
     $serviceDateCondition  $serviceStateCondition $classificationCondition $lgaCondition $agentCondition $serviceCondition
-    ORDER BY s.created_at DESC
+    ORDER BY {$serviceOrder}
     LIMIT $serviceLimit OFFSET $serviceOffset
 ")->fetchAll(PDO::FETCH_ASSOC);
 
@@ -281,7 +284,7 @@ $agentRows = $db->query("
       $agentReportLgaCondition
       $agentReportAgentCondition
 
-    ORDER BY s.created_at DESC
+    ORDER BY {$agentReportOrder}
     LIMIT $agentLimit OFFSET $agentOffset
 ")->fetchAll(PDO::FETCH_ASSOC);
 
@@ -702,17 +705,17 @@ include "../../includes/superadmin-sidebar.php";
                     <div
                         class="lg:col-span-2 overflow-x-auto rounded-xl bg-white dark:bg-background-dark border border-black/10 dark:border-white/10 shadow-sm">
 
-                        <table class="w-full text-sm">
+                        <table data-sort-default="-date" data-sort-param="rsort" data-page-param="page" class="w-full text-sm">
                             <thead class="border-b border-black/10 dark:border-white/10">
                                 <tr>
-                                    <th class="px-4 py-3 text-left font-medium">Date</th>
-                                    <th class="px-4 py-3 text-left font-medium">State</th>
-                                    <th class="px-4 py-3 text-left font-medium">LGA</th>
-                                    <th class="px-4 py-3 text-left font-medium">Agent</th>
-                                    <th class="px-4 py-3 text-left font-medium">Business Name</th>
+                                    <th data-sort-key="date" class="px-4 py-3 text-left font-medium">Date</th>
+                                    <th data-sort-key="state" class="px-4 py-3 text-left font-medium">State</th>
+                                    <th data-sort-key="lga" class="px-4 py-3 text-left font-medium">LGA</th>
+                                    <th data-sort-key="agent" class="px-4 py-3 text-left font-medium">Agent</th>
+                                    <th data-sort-key="business" class="px-4 py-3 text-left font-medium">Business Name</th>
                                     <th class="px-4 py-3 text-left font-medium">Service Type</th>
-                                    <th class="px-4 py-3 text-left font-medium">Category</th>
-                                    <th class="px-4 py-3 text-left font-medium">Revenue (₦)</th>
+                                    <th data-sort-key="category" class="px-4 py-3 text-left font-medium">Category</th>
+                                    <th data-sort-key="revenue" class="px-4 py-3 text-left font-medium">Revenue (₦)</th>
                                 </tr>
                             </thead>
 
@@ -891,17 +894,17 @@ include "../../includes/superadmin-sidebar.php";
                     <!-- Detailed Table -->
                     <div
                         class="lg:col-span-2 overflow-x-auto rounded-xl bg-white dark:bg-background-dark border border-black/10 dark:border-white/10 shadow-sm">
-                        <table class="w-full text-sm">
+                        <table data-sort-default="-date" data-sort-param="ssort" data-page-param="spage" class="w-full text-sm">
                             <thead class="border-b border-black/10 dark:border-white/10">
                                 <tr>
-                                    <th class="px-4 py-3">Date</th>
-                                    <th class="px-4 py-3">State</th>
-                                    <th class="px-4 py-3">LGA</th>
-                                    <th class="px-4 py-3">Classification</th>
-                                    <th class="px-4 py-3">Agent</th>
+                                    <th data-sort-key="date" class="px-4 py-3">Date</th>
+                                    <th data-sort-key="state" class="px-4 py-3">State</th>
+                                    <th data-sort-key="lga" class="px-4 py-3">LGA</th>
+                                    <th data-sort-key="classification" class="px-4 py-3">Classification</th>
+                                    <th data-sort-key="agent" class="px-4 py-3">Agent</th>
                                     <th class="px-4 py-3">Services</th>
-                                    <th class="px-4 py-3">Revenue (₦)</th>
-                                    <th class="px-4 py-3">Status</th>
+                                    <th data-sort-key="revenue" class="px-4 py-3">Revenue (₦)</th>
+                                    <th data-sort-key="status" class="px-4 py-3">Status</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-black/10 dark:divide-white/10">
@@ -1039,17 +1042,17 @@ include "../../includes/superadmin-sidebar.php";
                     <!-- Table -->
                     <div
                         class="lg:col-span-2 overflow-x-auto rounded-xl bg-white dark:bg-background-dark border shadow-sm">
-                        <table class="w-full text-sm">
+                        <table data-sort-default="-date" data-sort-param="asort" data-page-param="apage" class="w-full text-sm">
                             <thead class="border-b">
                                 <tr>
-                                    <th class="px-4 py-3">Date</th>
-                                    <th class="px-4 py-3">State</th>
-                                    <th class="px-4 py-3">LGA</th>
-                                    <th class="px-4 py-3">Classification</th>
-                                    <th class="px-4 py-3">Agent</th>
+                                    <th data-sort-key="date" class="px-4 py-3">Date</th>
+                                    <th data-sort-key="state" class="px-4 py-3">State</th>
+                                    <th data-sort-key="lga" class="px-4 py-3">LGA</th>
+                                    <th data-sort-key="classification" class="px-4 py-3">Classification</th>
+                                    <th data-sort-key="agent" class="px-4 py-3">Agent</th>
                                     <th class="px-4 py-3">Services</th>
-                                    <th class="px-4 py-3">Revenue (₦)</th>
-                                    <th class="px-4 py-3">Status</th>
+                                    <th data-sort-key="revenue" class="px-4 py-3">Revenue (₦)</th>
+                                    <th data-sort-key="status" class="px-4 py-3">Status</th>
                                 </tr>
                             </thead>
 

@@ -3,6 +3,7 @@ $page_title = "Transaction History";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+$transactionsOrder = sort_order(['date' => 't.created_at', 'service' => 's.business_name', 'type' => 't.type', 'amount' => 't.amount', 'admin' => 't.admin_charge', 'net' => 't.net_amount', 'gateway' => 't.payment_gateway', 'reference' => 't.reference', 'status' => 't.status'], '-date');
 
 $ownerId = $_SESSION['user_id'];
 
@@ -113,6 +114,11 @@ if ($maxAmount !== '') {
    COUNT TOTAL
 ============================== */
 
+[$searchSql, $searchParams] = search_sql(['s.business_name', 't.reference', 'b.booking_reference', 't.type'], 'q');
+if ($searchSql) {
+    $where .= " AND $searchSql";
+    $params = array_merge($params, $searchParams);
+}
 $countStmt = $db->prepare("
     SELECT COUNT(*)
     FROM transactions t
@@ -143,7 +149,7 @@ $stmt = $db->prepare("
     LEFT JOIN lgas l ON l.id = s.lga_id
     LEFT JOIN bookings b ON b.id = t.booking_id
     $where
-    ORDER BY t.created_at DESC
+    ORDER BY {$transactionsOrder}
     LIMIT :limit OFFSET :offset
 ");
 
@@ -298,18 +304,18 @@ include "../../includes/businessowner-sidebar.php";
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table data-sort-default="-date" data-search-param="q" class="w-full text-sm">
                     <thead class="border-b border-black/10 dark:border-white/10">
                         <tr>
-                            <th class="px-4 py-3 text-left font-medium">Date</th>
-                            <th class="px-4 py-3 text-left font-medium">Service</th>
-                            <th class="px-4 py-3 text-left font-medium">Type</th>
-                            <th class="px-4 py-3 text-left font-medium">Amount</th>
-                            <th class="px-4 py-3 text-left font-medium">Admin Charge</th>
-                            <th class="px-4 py-3 text-left font-medium">Net Amount</th>
-                            <th class="px-4 py-3 text-left font-medium">Gateway</th>
-                            <th class="px-4 py-3 text-left font-medium">Reference</th>
-                            <th class="px-4 py-3 text-left font-medium">Status</th>
+                            <th data-sort-key="date" class="px-4 py-3 text-left font-medium">Date</th>
+                            <th data-sort-key="service" class="px-4 py-3 text-left font-medium">Service</th>
+                            <th data-sort-key="type" class="px-4 py-3 text-left font-medium">Type</th>
+                            <th data-sort-key="amount" class="px-4 py-3 text-left font-medium">Amount</th>
+                            <th data-sort-key="admin" class="px-4 py-3 text-left font-medium">Admin Charge</th>
+                            <th data-sort-key="net" class="px-4 py-3 text-left font-medium">Net Amount</th>
+                            <th data-sort-key="gateway" class="px-4 py-3 text-left font-medium">Gateway</th>
+                            <th data-sort-key="reference" class="px-4 py-3 text-left font-medium">Reference</th>
+                            <th data-sort-key="status" class="px-4 py-3 text-left font-medium">Status</th>
                         </tr>
                     </thead>
 

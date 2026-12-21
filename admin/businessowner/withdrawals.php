@@ -3,6 +3,7 @@ $page_title = "Payouts & Withdrawals";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+$withdrawalsOrder = sort_order(['date' => 'created_at', 'amount' => 'amount', 'status' => 'status'], '-date');
 
 $ownerId = $_SESSION['user_id'];
 
@@ -107,6 +108,11 @@ if (!empty($statusFilter)) {
 }
 
 /* ===== TOTAL COUNT ===== */
+[$searchSql, $searchParams] = search_sql(['status', 'CAST(amount AS CHAR)'], 'q');
+if ($searchSql) {
+    $where .= " AND $searchSql";
+    $params = array_merge($params, $searchParams);
+}
 $countStmt = $db->prepare("
     SELECT COUNT(*) 
     FROM withdrawals
@@ -122,7 +128,7 @@ $stmt = $db->prepare("
     SELECT *
     FROM withdrawals
     $where
-    ORDER BY created_at DESC
+    ORDER BY {$withdrawalsOrder}
     LIMIT :limit OFFSET :offset
 ");
 
@@ -256,12 +262,12 @@ include "../../includes/businessowner-sidebar.php";
 </form>
 
     <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table data-sort-default="-date" data-search-param="q" class="w-full text-sm">
             <thead class="border-b border-black/10">
                 <tr>
-                    <th class="px-4 py-3 text-left">Date</th>
-                    <th class="px-4 py-3 text-left">Amount</th>
-                    <th class="px-4 py-3 text-left">Status</th>
+                    <th data-sort-key="date" class="px-4 py-3 text-left">Date</th>
+                    <th data-sort-key="amount" class="px-4 py-3 text-left">Amount</th>
+                    <th data-sort-key="status" class="px-4 py-3 text-left">Status</th>
                 </tr>
             </thead>
 

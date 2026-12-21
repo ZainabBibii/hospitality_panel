@@ -4,6 +4,9 @@ $page_title = "Rating Reports & Analytics";
 require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 require_once "../../config/db.php";
+$agentsOrder = sort_order(['id' => 'u.id', 'name' => 'u.full_name', 'lga' => 'lga', 'assigned' => 'businesses_assigned', 'classified' => 'businesses_classified', 'activity' => 'u.last_login', 'status' => 'u.status'], '-assigned', 'asort');
+$paymentsOrder = sort_order(['id' => 't.id', 'business' => 's.business_name', 'type' => 'category', 'amount' => 'gross_amount', 'due' => 's.next_payment_date', 'paid' => 't.created_at', 'status' => 't.status'], '-paid', 'psort');
+$businessOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'type' => 'category', 'lga' => 'lga', 'status' => 's.status', 'rating' => 's.rating', 'date' => 's.created_at', 'payment' => 'last_payment'], '-date', 'bsort');
 
 require_once  '../../vendor/autoload.php';
 
@@ -252,10 +255,11 @@ $businessStmt = $db->prepare("
     LEFT JOIN service_categories sc ON sc.id = s.category_id
     LEFT JOIN lgas l ON l.id = s.lga_id
     WHERE s.state_id = ?
-    ORDER BY s.created_at DESC
+    ORDER BY {$businessOrder}
 ");
 $businessStmt->execute([$fromDate, $toDate, $stateId]);
 $businesses = $businessStmt->fetchAll(PDO::FETCH_ASSOC);
+$businesses = search_rows($businesses, ['business_name', 'category', 'lga', 'status'], 'bq');
 [$businesses, $businessesPager] = paginate_array($businesses, PAGINATION_PER_PAGE, 'bpage');
 
 function businessStatusBadge($status)
@@ -287,16 +291,17 @@ $paymentsStmt = $db->prepare("
     LEFT JOIN service_categories sc ON sc.id = s.category_id
     WHERE s.state_id = ?
       AND t.created_at BETWEEN ? AND ?
-    ORDER BY t.created_at DESC
+    ORDER BY {$paymentsOrder}
 ");
 $paymentsStmt->execute([$stateId, $fromDate, $toDate]);
 $payments = $paymentsStmt->fetchAll(PDO::FETCH_ASSOC);
+$payments = search_rows($payments, ['business_name', 'category', 'status'], 'pq');
+// Totals cover every matching payment, not only the current page.
+$totalGross = (float) array_sum(array_column($payments, 'gross_amount'));
+$totalAdmin = ($adminPercent / 100) * $totalGross;
+$totalNet = $totalGross - $totalAdmin;
 [$payments, $paymentsPager] = paginate_array($payments, PAGINATION_PER_PAGE, 'ppage');
 
-// Totals
-$totalGross = 0;
-$totalAdmin = 0;
-$totalNet = 0;
 
 function paymentStatusBadge($status)
 {
@@ -339,10 +344,11 @@ $agentsStmt = $db->prepare("
       AND u.state_id = ?
 
     GROUP BY u.id
-    ORDER BY businesses_assigned DESC
+    ORDER BY {$agentsOrder}
 ");
 $agentsStmt->execute([$fromDate, $toDate, $stateId]);
 $agents = $agentsStmt->fetchAll(PDO::FETCH_ASSOC);
+$agents = search_rows($agents, ['full_name', 'lga'], 'aq');
 [$agents, $agentsPager] = paginate_array($agents, PAGINATION_PER_PAGE, 'apage');
 
 function agentStatusBadge($status)
@@ -1016,17 +1022,17 @@ include "../../includes/stateadmin-sidebar.php";
                         <h5 class="card-title">Business Report</h5>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table data-sort-default="-date" data-sort-param="bsort" data-page-param="bpage" data-search-param="bq" class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Business ID</th>
-                                        <th>Business Name</th>
-                                        <th>Type</th>
-                                        <th>LGA</th>
-                                        <th>Status</th>
-                                        <th>Rating</th>
-                                        <th>Registration Date</th>
-                                        <th>Last Payment</th>
+                                        <th data-sort-key="id">Business ID</th>
+                                        <th data-sort-key="name">Business Name</th>
+                                        <th data-sort-key="type">Type</th>
+                                        <th data-sort-key="lga">LGA</th>
+                                        <th data-sort-key="status">Status</th>
+                                        <th data-sort-key="rating">Rating</th>
+                                        <th data-sort-key="date">Registration Date</th>
+                                        <th data-sort-key="payment">Last Payment</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1082,18 +1088,18 @@ include "../../includes/stateadmin-sidebar.php";
                         <h5 class="card-title">Payment Report with Admin Charges</h5>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table data-sort-default="-paid" data-sort-param="psort" data-page-param="ppage" data-search-param="pq" class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Payment ID</th>
-                                        <th>Business</th>
-                                        <th>Type</th>
-                                        <th>Gross Amount</th>
+                                        <th data-sort-key="id">Payment ID</th>
+                                        <th data-sort-key="business">Business</th>
+                                        <th data-sort-key="type">Type</th>
+                                        <th data-sort-key="amount">Gross Amount</th>
                                         <th>Admin Charge</th>
                                         <th>Net Amount</th>
-                                        <th>Due Date</th>
-                                        <th>Paid Date</th>
-                                        <th>Status</th>
+                                        <th data-sort-key="due">Due Date</th>
+                                        <th data-sort-key="paid">Paid Date</th>
+                                        <th data-sort-key="status">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1103,9 +1109,6 @@ include "../../includes/stateadmin-sidebar.php";
                                             $adminCharge = ($adminPercent / 100) * $pay['gross_amount'];
                                             $netAmount = $pay['gross_amount'] - $adminCharge;
 
-                                            $totalGross += $pay['gross_amount'];
-                                            $totalAdmin += $adminCharge;
-                                            $totalNet += $netAmount;
                                             ?>
                                             <tr>
                                                 <td>PAY-
@@ -1171,17 +1174,17 @@ include "../../includes/stateadmin-sidebar.php";
                         <h5 class="card-title">Agent Performance Report</h5>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table data-sort-default="-assigned" data-sort-param="asort" data-page-param="apage" data-search-param="aq" class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Agent ID</th>
-                                        <th>Agent Name</th>
-                                        <th>LGA</th>
-                                        <th>Businesses Assigned</th>
-                                        <th>Businesses Classified</th>
+                                        <th data-sort-key="id">Agent ID</th>
+                                        <th data-sort-key="name">Agent Name</th>
+                                        <th data-sort-key="lga">LGA</th>
+                                        <th data-sort-key="assigned">Businesses Assigned</th>
+                                        <th data-sort-key="classified">Businesses Classified</th>
                                         <th>Success Rate</th>
-                                        <th>Last Activity</th>
-                                        <th>Status</th>
+                                        <th data-sort-key="activity">Last Activity</th>
+                                        <th data-sort-key="status">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>

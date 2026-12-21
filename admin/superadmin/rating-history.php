@@ -5,6 +5,7 @@ require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 
 require_once "../../config/db.php";
+$historyOrder = sort_order(['name' => 's.business_name', 'category' => 'category', 'location' => 'state', 'agent' => 'agent', 'rating' => 's.rating', 'date' => 'h.created_at', 'status' => 'status'], '-date');
 require_once "../../admin/helpers/mailer.php";
 
 $perPage = 10;
@@ -364,7 +365,7 @@ FROM rating_history_logs
 WHERE service_id=s.id
 )
 
-ORDER BY h.created_at DESC
+ORDER BY {$historyOrder}
 LIMIT :limit OFFSET :offset
 ");
 
@@ -694,19 +695,19 @@ include "../../includes/superadmin-sidebar.php";
 
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table data-sort-default="-date" class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
                                 <th>
                                     <input type="checkbox" id="checkAll">
                                 </th>
-                                <th>Business Name</th>
-                                <th>Category</th>
-                                <th>Location</th>
-                                <th>Agent</th>
-                                <th>Rating Given</th>
-                                <th>Date of Rating</th>
-                                <th>Status</th>
+                                <th data-sort-key="name">Business Name</th>
+                                <th data-sort-key="category">Category</th>
+                                <th data-sort-key="location">Location</th>
+                                <th data-sort-key="agent">Agent</th>
+                                <th data-sort-key="rating">Rating Given</th>
+                                <th data-sort-key="date">Date of Rating</th>
+                                <th data-sort-key="status">Status</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>

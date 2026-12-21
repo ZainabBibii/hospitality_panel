@@ -2,18 +2,21 @@
  * Table tools for every admin dashboard: sorting, search, rows-per-page and
  * pagination, with one pager design that matches config/pagination.php.
  *
- * Applied automatically to every table inside <main>, except:
+ * Applied automatically to every table on the page, except:
  *   - tables in modals, and tables marked data-no-tools
  *   - tables built by page scripts (use TableTools.renderPager() there)
  *
  * Modes
  *   - Server-paginated tables (the PHP pager, nav[data-pager="server"], sits
- *     next to them): only column sorting of the rows on the current page.
- *   - All other tables: sorting + search + rows-per-page + pagination.
- *     <table data-paginate="10"> marks a table that already has its own
- *     search/filter inputs: it gets the pager and sorting but no extra
- *     search box. Rows the page's filters hide (style.display = "none",
- *     .d-none) are skipped and the pager goes back to page 1 on changes.
+ *     next to them). The PHP page marks what the server can do:
+ *       <th data-sort-key="name">       header sorts the whole list on the server
+ *                                       (?sort=name / ?sort=-name, see sort_order())
+ *       <table data-search-param="q">   adds a search bar that searches every page
+ *       data-sort-param / data-page-param on <table> when a page has several lists.
+ *   - All other tables: sorting + search + rows-per-page + pagination in the
+ *     browser. <table data-paginate="25"> sets the rows per page (default 10).
+ *     Rows the page's own filters hide (style.display = "none", .d-none) are
+ *     skipped and the pager goes back to page 1 on changes.
  *
  * Rows with a single cell (empty-state messages) are never paged or sorted.
  */
@@ -196,7 +199,7 @@
         return row.style.display === 'none' || row.classList.contains('d-none');
     }
 
-    function setupPaging(table, hasOwnFilters) {
+    function setupPaging(table) {
         var tbody = table.tBodies[0];
         var perPage = parseInt(table.dataset.paginate, 10) || SIZES[0];
         var page = 1;
@@ -205,13 +208,12 @@
         var container = table.closest('.table-responsive') || table;
         var total = Array.prototype.filter.call(tbody.rows, isDataRow).length;
 
-        // Toolbar: search + rows per page (only where it is useful).
-        if (total > 5) {
+        // Toolbar: search + rows per page.
+        if (total > 0) {
             var toolbar = document.createElement('div');
             toolbar.className = 'tt-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2';
             toolbar.innerHTML =
-                (hasOwnFilters ? '<span></span>' :
-                    '<input type="search" class="form-control form-control-sm" placeholder="Search..." aria-label="Search table">') +
+                '<input type="search" class="form-control form-control-sm" placeholder="Search this list..." aria-label="Search table">' +
                 '<label class="d-flex align-items-center gap-2 small text-muted mb-0">Rows' +
                 '<select class="form-select form-select-sm" aria-label="Rows per page">' +
                 SIZES.map(function (n) {
@@ -272,6 +274,81 @@
         render();
     }
 
+    /* ---------- Server mode: sorting + search through the URL ---------- */
+
+    function go(params, table) {
+        var url = new URL(window.location.href);
+        Object.keys(params).forEach(function (key) {
+            if (params[key] === null || params[key] === '') url.searchParams.delete(key);
+            else url.searchParams.set(key, params[key]);
+        });
+        var pane = table.closest('.tab-pane[id]');
+        url.hash = pane ? pane.id : url.hash;
+        window.location.href = url.toString();
+    }
+
+    function setupServerTools(table) {
+        var current = new URL(window.location.href).searchParams;
+        var sortParam = table.dataset.sortParam || 'sort';
+        var pageParam = table.dataset.pageParam || 'page';
+        var keyed = table.querySelectorAll('thead th[data-sort-key]');
+
+        if (!keyed.length) {
+            setupSorting(table); // nothing mapped on the server: sort the rows shown
+        }
+
+        Array.prototype.forEach.call(keyed, function (th) {
+            var key = th.dataset.sortKey;
+            var active = current.get(sortParam) || table.dataset.sortDefault || '';
+            var state = active === key ? 'ascending' : (active === '-' + key ? 'descending' : '');
+
+            th.classList.add('tt-sortable');
+            th.setAttribute('role', 'button');
+            th.setAttribute('tabindex', '0');
+            if (state) th.setAttribute('aria-sort', state);
+            th.insertAdjacentHTML('beforeend', '<span class="tt-arrow" aria-hidden="true">' +
+                (state === 'ascending' ? '&#9650;' : state === 'descending' ? '&#9660;' : '&#8597;') + '</span>');
+
+            function sort() {
+                var params = {};
+                params[sortParam] = state === 'ascending' ? '-' + key : key;
+                params[pageParam] = null;
+                go(params, table);
+            }
+            th.addEventListener('click', sort);
+            th.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    sort();
+                }
+            });
+        });
+
+        var searchParam = table.dataset.searchParam;
+        if (!searchParam) return;
+
+        var container = table.closest('.table-responsive') || table;
+        var form = document.createElement('form');
+        form.className = 'tt-toolbar d-flex flex-wrap align-items-center gap-2 mb-2';
+        form.setAttribute('role', 'search');
+        form.innerHTML = '<input type="search" class="form-control form-control-sm" placeholder="Search all records..." aria-label="Search">' +
+            '<button type="submit" class="btn btn-sm btn-primary">Search</button>';
+        var input = form.querySelector('input');
+        input.value = current.get(searchParam) || '';
+        container.parentNode.insertBefore(form, container);
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var params = {};
+            params[searchParam] = input.value.trim();
+            params[pageParam] = null;
+            go(params, table);
+        });
+        input.addEventListener('search', function () { // the "x" clear button
+            if (input.value === '' && current.get(searchParam)) form.requestSubmit();
+        });
+    }
+
     /* ---------- Wiring ---------- */
 
     function isServerPaginated(table) {
@@ -285,20 +362,23 @@
     }
 
     function init(table) {
-        if (table.dataset.ttReady || table.hasAttribute('data-no-tools') || table.closest('.modal')) return;
+        if (table.dataset.ttReady || table.hasAttribute('data-no-tools') ||
+            table.closest('.modal, .app-sidebar, aside, nav, .dropdown-menu')) return;
         var tbody = table.tBodies[0];
         if (!tbody || !table.tHead) return;
         table.dataset.ttReady = '1';
 
-        setupSorting(table);
-        if (!isServerPaginated(table)) {
-            setupPaging(table, table.hasAttribute('data-paginate'));
+        if (isServerPaginated(table) || table.querySelector('thead th[data-sort-key]')) {
+            setupServerTools(table);
+        } else {
+            setupSorting(table);
+            setupPaging(table);
         }
     }
 
     function initAll() {
         addStyle();
-        document.querySelectorAll('main table').forEach(init);
+        document.querySelectorAll('table').forEach(init);
     }
 
     window.TableTools = { renderPager: renderPager, escapeHtml: escapeHtml, refresh: initAll };

@@ -4,6 +4,7 @@ $page_title = "Rating Fee Payment Management";
 require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 require_once "../../config/db.php";
+$paymentsOrder = sort_order(['id' => 'b.id', 'code' => 'b.booking_reference', 'business' => 's.business_name', 'type' => 'rc.room_name', 'amount' => 'b.total_amount', 'admin' => 'b.admin_charge', 'net' => 'b.net_amount', 'due' => 'b.check_in', 'paid' => 'b.created_at', 'status' => 'b.payment_status', 'method' => 'pg.gateway'], '-paid');
 require_once __DIR__ . "/../../admin/helpers/mailer.php";
 
 $stateId = $_SESSION['state_id'] ?? null;
@@ -224,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     LEFT JOIN payment_gateways pg ON pg.id = b.payment_gateway
 
     WHERE $where
-    ORDER BY b.created_at DESC
+    ORDER BY {$paymentsOrder}
     LIMIT $limit OFFSET $offset
 ");
 
@@ -672,7 +673,7 @@ $stmt = $db->prepare("
     LEFT JOIN payment_gateways pg ON pg.id = b.payment_gateway
 
     WHERE $where
-    ORDER BY b.created_at DESC
+    ORDER BY {$paymentsOrder}
     LIMIT $limit OFFSET $offset
 ");
 
@@ -1241,20 +1242,20 @@ include "../../includes/stateadmin-sidebar.php";
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table data-sort-default="-paid" class="table table-hover">
                         <thead>
                             <tr>
-                                <th>#</th>
-                                <th>Payment ID</th>
-                                <th>Business</th>
-                                <th>Type</th>
-                                <th>Amount</th>
-                                <th>Admin Charge</th>
-                                <th>Net Amount</th>
-                                <th>Due Date</th>
-                                <th>Paid Date</th>
-                                <th>Status</th>
-                                <th>Method</th>
+                                <th data-sort-key="id">#</th>
+                                <th data-sort-key="code">Payment ID</th>
+                                <th data-sort-key="business">Business</th>
+                                <th data-sort-key="type">Type</th>
+                                <th data-sort-key="amount">Amount</th>
+                                <th data-sort-key="admin">Admin Charge</th>
+                                <th data-sort-key="net">Net Amount</th>
+                                <th data-sort-key="due">Due Date</th>
+                                <th data-sort-key="paid">Paid Date</th>
+                                <th data-sort-key="status">Status</th>
+                                <th data-sort-key="method">Method</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>

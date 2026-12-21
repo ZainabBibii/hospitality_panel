@@ -4,6 +4,7 @@ $page_title = "Hospitality Services";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$servicesOrder = sort_order(['name' => 'sv.business_name', 'category' => 'category_name', 'location' => 'state_name', 'rating' => 'sv.rating', 'status' => 'sv.status', 'fee' => 'sv.registration_fee', 'payment' => 'sv.payment_status', 'next' => 'next_payment', 'updated' => 'sv.created_at', 'id' => 'sv.id'], '-id');
 require_once "../../admin/helpers/certificate.php";
 require_once "../../config/visibility.php";
 
@@ -36,6 +37,11 @@ if (isset($_GET['rating']) && $_GET['rating'] !== '') {
     $params['rating'] = (int) $_GET['rating'];
 }
 
+[$searchSql, $searchParams] = search_sql(['sv.business_name', 'sv.address']);
+if ($searchSql) {
+    $where[] = $searchSql;
+    $params = array_merge($params, $searchParams);
+}
 $whereSql = $where ? "WHERE " . implode(" AND ", $where) : "";
 
 /* =========================
@@ -77,7 +83,7 @@ LEFT JOIN states s ON s.id = sv.state_id
 LEFT JOIN lgas l ON l.id = sv.lga_id
 LEFT JOIN service_categories c ON c.id = sv.category_id
 $whereSql
-ORDER BY sv.id DESC
+ORDER BY {$servicesOrder}
 LIMIT :limit OFFSET :offset
 ";
 
@@ -424,18 +430,18 @@ function renderStars($rating)
     <div class="table-wrapper">
         <div class="table-responsive">
 
-            <table class="table table-hover align-middle">
+            <table data-sort-default="-id" data-search-param="q" class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>Business Name</th>
-                        <th>Category</th>
-                        <th>State → LGA</th>
-                        <th>Rating</th>
-                        <th>Rating Status</th>
-                        <th>Registration Fee</th>
-                        <th>Payment Status</th>
-                        <th>Next Payment</th>
-                        <th>Last Updated</th>
+                        <th data-sort-key="name">Business Name</th>
+                        <th data-sort-key="category">Category</th>
+                        <th data-sort-key="location">State → LGA</th>
+                        <th data-sort-key="rating">Rating</th>
+                        <th data-sort-key="status">Rating Status</th>
+                        <th data-sort-key="fee">Registration Fee</th>
+                        <th data-sort-key="payment">Payment Status</th>
+                        <th data-sort-key="next">Next Payment</th>
+                        <th data-sort-key="updated">Last Updated</th>
                         <th class="text-center">Actions</th>
                     </tr>
                 </thead>

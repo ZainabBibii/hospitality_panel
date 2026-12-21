@@ -3,6 +3,7 @@ $page_title = "Users Management";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$usersOrder = sort_order(['id' => 'u.id', 'name' => 'u.full_name', 'username' => 'u.username', 'email' => 'u.email', 'phone' => 'u.phone', 'role' => 'role_name', 'state' => 'state', 'submissions' => 'total_submissions'], '-id');
 include "../../includes/header.php";
 include "../../includes/superadmin-sidebar.php";
 
@@ -70,7 +71,7 @@ LEFT JOIN lgas lg ON lg.id = u.lga_id
 LEFT JOIN services sv ON sv.state_id = u.state_id
 WHERE $where_sql
 GROUP BY u.id
-ORDER BY u.id DESC
+ORDER BY {$usersOrder}
 LIMIT {$pager['limit']} OFFSET {$pager['offset']}
 ");
 $stmt->execute($params);
@@ -211,18 +212,18 @@ Export as Excel
 <!-- Users Table -->
 <div class="table-wrapper table-responsive">
 
-<table class="table table-bordered table-striped align-middle">
+<table data-sort-default="-id" class="table table-bordered table-striped align-middle">
 
 <thead class="table-light">
 <tr>
-<th>#</th>
-<th>Full Name</th>
-<th>UserName</th>
-<th>Email</th>
-<th>Phone</th>
-<th>Role</th>
-<th>State</th>
-<th>Total Submissions</th>
+<th data-sort-key="id">#</th>
+<th data-sort-key="name">Full Name</th>
+<th data-sort-key="username">UserName</th>
+<th data-sort-key="email">Email</th>
+<th data-sort-key="phone">Phone</th>
+<th data-sort-key="role">Role</th>
+<th data-sort-key="state">State</th>
+<th data-sort-key="submissions">Total Submissions</th>
 <th>Performance</th>
 <th>Actions</th>
 </tr>

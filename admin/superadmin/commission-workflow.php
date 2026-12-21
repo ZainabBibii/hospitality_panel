@@ -4,6 +4,7 @@ $page_title = "Commission Reports";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$commissionOrder = sort_order(['owner' => 'owner_name', 'service' => 'business_name', 'categories' => 'categories', 'bookings' => 'total_bookings', 'revenue' => 'total_revenue', 'commission' => 'total_commission', 'earnings' => 'owner_earnings', 'paid' => 'paid', 'lastpayout' => 'last_payout'], 'owner');
 
 include "../../includes/header.php";
 include "../../includes/superadmin-sidebar.php";
@@ -110,7 +111,7 @@ LEFT JOIN service_categories sc ON sc.id = cl.category_id
 WHERE $whereSql
 
 GROUP BY u.id
-ORDER BY u.full_name ASC
+ORDER BY {$commissionOrder}
 LIMIT :limit OFFSET :offset
 ";
 
@@ -422,22 +423,22 @@ $gateways = $db->query("
 <div class="table-wrapper">
   <div class="table-responsive">
 
-    <table class="table align-middle table-hover">
+    <table data-sort-default="owner" class="table align-middle table-hover">
       
       <thead class="table-light">
         <tr>
           <th width="40"><input type="checkbox" id="selectAllOwners"></th>
           <th>SN</th>
-          <th>Owner</th>
-          <th>Service</th>
-          <th>Categories</th>
-          <th class="text-center">Bookings</th>
-          <th>Total Revenue</th>
-          <th>Commission</th>
-          <th>Owner Earnings</th>
-          <th>Paid</th>
+          <th data-sort-key="owner">Owner</th>
+          <th data-sort-key="service">Service</th>
+          <th data-sort-key="categories">Categories</th>
+          <th data-sort-key="bookings" class="text-center">Bookings</th>
+          <th data-sort-key="revenue">Total Revenue</th>
+          <th data-sort-key="commission">Commission</th>
+          <th data-sort-key="earnings">Owner Earnings</th>
+          <th data-sort-key="paid">Paid</th>
           <th>Balance</th>
-          <th>Last Payout</th>
+          <th data-sort-key="lastpayout">Last Payout</th>
           <th>Status</th>
           <th class="text-center">Actions</th>
         </tr>

@@ -4,6 +4,7 @@ $page_title = "Approval Workflow";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$approvalOrder = sort_order(['id' => 'sv.id', 'service' => 'service_name', 'category' => 'category_name', 'facilities' => 'facilities', 'rating' => 'sv.rating', 'status' => 'service_status', 'owner' => 'owner_name', 'location' => 'state_name', 'created' => 'sv.created_at'], '-created');
 
 include "../../includes/header.php";
 include "../../includes/superadmin-sidebar.php";
@@ -28,9 +29,11 @@ $ownerId = $_GET['owner_id'] ?? null;
 /* ===============================
    TOTAL COUNT (FOR STATS + PAGES)
 ================================ */
-$countSql = "SELECT COUNT(*) FROM services sv";
+[$searchSql, $searchParams] = search_sql(['sv.business_name', 'sv.address']);
+$approvalWhere = $searchSql ? "WHERE $searchSql" : "";
+$countSql = "SELECT COUNT(*) FROM services sv $approvalWhere";
 $countStmt = $db->prepare($countSql);
-$countStmt->execute();
+$countStmt->execute($searchParams);
 $totalServices = (int) $countStmt->fetchColumn();
 
 $totalPages = (int) ceil($totalServices / $perPage);
@@ -60,14 +63,18 @@ $sql = "
     LEFT JOIN service_categories cat ON cat.id = sv.category_id
     LEFT JOIN service_facilities sf ON sf.service_id = sv.id
     LEFT JOIN facilities f ON f.id = sf.facility_id
+    $approvalWhere
     GROUP BY sv.id
-    ORDER BY sv.created_at DESC
+    ORDER BY {$approvalOrder}
     LIMIT :limit OFFSET :offset
 ";
 
 $stmt = $db->prepare($sql);
 $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+foreach ($searchParams as $name => $value) {
+    $stmt->bindValue(":$name", $value);
+}
 $stmt->execute();
 
 $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -206,18 +213,18 @@ $stats = $db->query("
 
         <!-- TABLE -->
         <div class="table-responsive">
-            <table class="table table-bordered align-middle">
+            <table data-sort-default="-created" data-search-param="q" class="table table-bordered align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>#</th>
-                        <th>Service</th>
-                        <th>Category</th>
-                        <th>Facilities</th>
+                        <th data-sort-key="id">#</th>
+                        <th data-sort-key="service">Service</th>
+                        <th data-sort-key="category">Category</th>
+                        <th data-sort-key="facilities">Facilities</th>
                         <th>Images</th>
-                        <th>Rating</th>
-                        <th>Status</th>
-                        <th>Owner</th>
-                        <th>Location</th>
+                        <th data-sort-key="rating">Rating</th>
+                        <th data-sort-key="status">Status</th>
+                        <th data-sort-key="owner">Owner</th>
+                        <th data-sort-key="location">Location</th>
                         <th>Action</th>
                     </tr>
                 </thead>

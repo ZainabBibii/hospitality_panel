@@ -4,6 +4,10 @@ $page_title = "Services & Payments";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$spRefundsOrder = sort_order(['id' => 't.id', 'service' => 't.service_id', 'customer' => 'customer_name', 'amount' => 't.amount', 'date' => 't.created_at', 'status' => 't.status'], '-id', 'rsort');
+$spPayoutsOrder = sort_order(['id' => 'pr.id', 'business' => 'business_name', 'amount' => 'pr.amount', 'date' => 'pr.requested_at', 'status' => 'pr.status'], '-id', 'psort');
+$spTransactionsOrder = sort_order(['id' => 't.id', 'type' => 't.type', 'business' => 's.business_name', 'amount' => 't.amount', 'date' => 't.created_at', 'status' => 't.status'], '-id', 'tsort');
+$spServicesOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'customer' => 'customer_name', 'date' => 's.created_at', 'amount' => 's.registration_fee', 'status' => 's.status'], '-id', 'ssort');
 
 /* ================= AJAX ACTIONS ================= */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
@@ -136,7 +140,7 @@ $serviceParams = $serviceSearch !== '' ? ['q' => "%$serviceSearch%", 'q2' => "%$
     FROM services s
     LEFT JOIN users u ON u.id = s.owner_id
     $serviceWhere
-    ORDER BY s.id DESC
+    ORDER BY {$spServicesOrder}
 ", $serviceParams, PAGINATION_PER_PAGE, 'spage');
 
 // Transactions
@@ -150,7 +154,7 @@ $serviceParams = $serviceSearch !== '' ? ['q' => "%$serviceSearch%", 'q2' => "%$
         s.business_name
     FROM transactions t
     LEFT JOIN services s ON s.id = t.service_id
-    ORDER BY t.id DESC
+    ORDER BY {$spTransactionsOrder}
 ", [], PAGINATION_PER_PAGE, 'tpage');
 
 [$payouts, $payoutsPager] = paginate_query($db, "
@@ -173,7 +177,7 @@ $serviceParams = $serviceSearch !== '' ? ['q' => "%$serviceSearch%", 'q2' => "%$
         AND pr.status = 'approved'
     LEFT JOIN users u 
         ON u.id = pr.owner_id
-    ORDER BY pr.id DESC
+    ORDER BY {$spPayoutsOrder}
 ", [], PAGINATION_PER_PAGE, 'ppage');
 
 
@@ -190,7 +194,7 @@ $serviceParams = $serviceSearch !== '' ? ['q' => "%$serviceSearch%", 'q2' => "%$
     FROM transactions t
     LEFT JOIN users u ON u.id = t.owner_id
     WHERE t.type = 'refund'
-    ORDER BY t.id DESC
+    ORDER BY {$spRefundsOrder}
 ", [], PAGINATION_PER_PAGE, 'rpage');
 
 $transactionTypes = $db->query("
@@ -246,15 +250,15 @@ include "../../includes/superadmin-sidebar.php";
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered align-middle text-center">
+                    <table data-sort-default="-id" data-sort-param="ssort" data-page-param="spage" class="table table-bordered align-middle text-center">
                         <thead class="table-light">
                             <tr>
-                                <th>Service ID</th>
-                                <th>Business Name</th>
-                                <th>Customer</th>
-                                <th>Date</th>
-                                <th>Amount</th>
-                                <th>Status</th>
+                                <th data-sort-key="id">Service ID</th>
+                                <th data-sort-key="name">Business Name</th>
+                                <th data-sort-key="customer">Customer</th>
+                                <th data-sort-key="date">Date</th>
+                                <th data-sort-key="amount">Amount</th>
+                                <th data-sort-key="status">Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -323,15 +327,15 @@ include "../../includes/superadmin-sidebar.php";
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered align-middle text-center">
+                    <table data-sort-default="-id" data-sort-param="tsort" data-page-param="tpage" class="table table-bordered align-middle text-center">
                         <thead class="table-light">
                             <tr>
-                                <th>Transaction ID</th>
-                                <th>Type</th>
-                                <th>Business</th>
-                                <th>Amount</th>
-                                <th>Date</th>
-                                <th>Status</th>
+                                <th data-sort-key="id">Transaction ID</th>
+                                <th data-sort-key="type">Type</th>
+                                <th data-sort-key="business">Business</th>
+                                <th data-sort-key="amount">Amount</th>
+                                <th data-sort-key="date">Date</th>
+                                <th data-sort-key="status">Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -364,18 +368,18 @@ include "../../includes/superadmin-sidebar.php";
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered align-middle text-center">
+                    <table data-sort-default="-id" data-sort-param="psort" data-page-param="ppage" class="table table-bordered align-middle text-center">
                         <thead class="table-light">
                             <tr>
                                 <th>
                                     <input type="checkbox" id="selectAllPayouts">
                                 </th>
-                                <th>Payout ID</th>
-                                <th>Business</th>
-                                <th>Amount</th>
+                                <th data-sort-key="id">Payout ID</th>
+                                <th data-sort-key="business">Business</th>
+                                <th data-sort-key="amount">Amount</th>
                                 <th>Bank Details</th>
-                                <th>Date</th>
-                                <th>Status</th>
+                                <th data-sort-key="date">Date</th>
+                                <th data-sort-key="status">Status</th>
                             </tr>
                         </thead>
 
@@ -429,18 +433,18 @@ include "../../includes/superadmin-sidebar.php";
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered align-middle text-center">
+                    <table data-sort-default="-id" data-sort-param="rsort" data-page-param="rpage" class="table table-bordered align-middle text-center">
                         <thead class="table-light">
                             <tr>
                                 <th>
                                     <input type="checkbox" id="selectAllRefunds">
                                 </th>
-                                <th>Refund ID</th>
-                                <th>Service ID</th>
-                                <th>Customer</th>
-                                <th>Amount</th>
-                                <th>Date Requested</th>
-                                <th>Status</th>
+                                <th data-sort-key="id">Refund ID</th>
+                                <th data-sort-key="service">Service ID</th>
+                                <th data-sort-key="customer">Customer</th>
+                                <th data-sort-key="amount">Amount</th>
+                                <th data-sort-key="date">Date Requested</th>
+                                <th data-sort-key="status">Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>

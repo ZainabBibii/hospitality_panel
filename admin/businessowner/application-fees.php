@@ -3,6 +3,7 @@ $page_title = "Payments";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+$feesOrder = sort_order(['date' => 't.created_at', 'service' => 's.business_name', 'type' => 't.type', 'amount' => 't.amount', 'admin' => 't.admin_charge', 'net' => 't.net_amount', 'booking' => 'b.booking_reference', 'gateway' => 't.payment_gateway', 'reference' => 't.reference', 'status' => 't.status'], '-date');
 
 $ownerId = $_SESSION['user_id'];
 
@@ -113,7 +114,7 @@ $stmt = $db->prepare("
     LEFT JOIN lgas l ON l.id = s.lga_id
     LEFT JOIN bookings b ON b.id = t.booking_id
     $where
-    ORDER BY t.created_at DESC
+    ORDER BY {$feesOrder}
     LIMIT :limit OFFSET :offset
 ");
 foreach ($params as $key => $value) {
@@ -288,19 +289,19 @@ include "../../includes/businessowner-sidebar.php";
 
                     </form>
 
-                    <table class="w-full text-sm">
+                    <table data-sort-default="-date" class="w-full text-sm">
                         <thead class="border-b border-black/10 dark:border-white/10">
                             <tr>
-                                <th class="px-4 py-3 text-left">Date</th>
-                                <th class="px-4 py-3 text-left">Service</th>
-                                <th class="px-4 py-3 text-left">Type</th>
-                                <th class="px-4 py-3 text-left">Amount</th>
-                                <th class="px-4 py-3 text-left">Admin Charge</th>
-                                <th class="px-4 py-3 text-left">Net</th>
-                                <th class="px-4 py-3 text-left">Booking Ref</th>
-                                <th class="px-4 py-3 text-left">Gateway</th>
-                                <th class="px-4 py-3 text-left">Reference</th>
-                                <th class="px-4 py-3 text-left">Status</th>
+                                <th data-sort-key="date" class="px-4 py-3 text-left">Date</th>
+                                <th data-sort-key="service" class="px-4 py-3 text-left">Service</th>
+                                <th data-sort-key="type" class="px-4 py-3 text-left">Type</th>
+                                <th data-sort-key="amount" class="px-4 py-3 text-left">Amount</th>
+                                <th data-sort-key="admin" class="px-4 py-3 text-left">Admin Charge</th>
+                                <th data-sort-key="net" class="px-4 py-3 text-left">Net</th>
+                                <th data-sort-key="booking" class="px-4 py-3 text-left">Booking Ref</th>
+                                <th data-sort-key="gateway" class="px-4 py-3 text-left">Gateway</th>
+                                <th data-sort-key="reference" class="px-4 py-3 text-left">Reference</th>
+                                <th data-sort-key="status" class="px-4 py-3 text-left">Status</th>
                                 <th class="px-4 py-3 text-left">Action</th>
                             </tr>
                         </thead>

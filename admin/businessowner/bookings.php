@@ -4,6 +4,7 @@ $page_title = "Bookings";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+$bookingsOrder = sort_order(['id' => 'b.id', 'reference' => 'b.booking_reference', 'customer' => 'u.full_name', 'phone' => 'u.phone', 'service' => 's.business_name', 'checkin' => 'b.check_in', 'checkout' => 'b.check_out', 'guests' => 'b.guests', 'payment' => 'b.payment_status', 'total' => 'b.total_amount', 'status' => 'b.booking_status'], '-id');
 
 $ownerId = $_SESSION['user_id'];
 
@@ -72,7 +73,7 @@ $stmt = $db->prepare("
     LEFT JOIN services s ON s.id = b.service_id
     LEFT JOIN users u ON u.id = b.user_id
     $where
-    ORDER BY b.id DESC
+    ORDER BY {$bookingsOrder}
     LIMIT $limit OFFSET $offset
 ");
 $stmt->execute($params);
@@ -360,20 +361,20 @@ include "../../includes/businessowner-sidebar.php";
     <div class="card shadow-sm mb-4">
         <div class="card-body table-responsive">
 
-            <table class="table table-bordered align-middle">
+            <table data-sort-default="-id" class="table table-bordered align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>#</th>
-                        <th>Reference</th>
-                        <th>Customer</th>
-                        <th>Phone</th>
-                        <th>Service</th>
-                        <th>Check In</th>
-                        <th>Check Out</th>
-                        <th>Guests</th>
-                        <th>Payment</th>
-                        <th>Total</th>
-                        <th>Status</th>
+                        <th data-sort-key="id">#</th>
+                        <th data-sort-key="reference">Reference</th>
+                        <th data-sort-key="customer">Customer</th>
+                        <th data-sort-key="phone">Phone</th>
+                        <th data-sort-key="service">Service</th>
+                        <th data-sort-key="checkin">Check In</th>
+                        <th data-sort-key="checkout">Check Out</th>
+                        <th data-sort-key="guests">Guests</th>
+                        <th data-sort-key="payment">Payment</th>
+                        <th data-sort-key="total">Total</th>
+                        <th data-sort-key="status">Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>

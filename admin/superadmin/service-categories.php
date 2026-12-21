@@ -4,6 +4,7 @@ $page_title = "Service Categories";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$categoriesOrder = sort_order(['name' => 'c.name', 'services' => 'total_services', 'created' => 'c.created_at'], '-created');
 
 /* ===============================
    ADD / UPDATE / DELETE (AJAX)
@@ -81,8 +82,9 @@ $categories = $db->query("
     FROM service_categories c
     LEFT JOIN services s ON s.category_id = c.id
     GROUP BY c.id
-    ORDER BY c.created_at DESC
+    ORDER BY {$categoriesOrder}
 ")->fetchAll(PDO::FETCH_ASSOC);
+$categories = search_rows($categories, ['name']);
 [$categories, $pager] = paginate_array($categories);
 
 include "../../includes/header.php";
@@ -105,12 +107,12 @@ include "../../includes/superadmin-sidebar.php";
 
     <!-- Categories Table -->
     <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
+        <table data-sort-default="-created" data-search-param="q" class="table table-bordered table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>Category Name</th>
-                    <th>Number of Services</th>
-                    <th>Date Created</th>
+                    <th data-sort-key="name">Category Name</th>
+                    <th data-sort-key="services">Number of Services</th>
+                    <th data-sort-key="created">Date Created</th>
                     <th>Actions</th>
                 </tr>
             </thead>

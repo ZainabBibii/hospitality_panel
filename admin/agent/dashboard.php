@@ -2,6 +2,7 @@
 require_once "../../config/auth.php";
 requireRole(ROLE_AGENT);
 require_once "../../config/db.php";
+$assignedOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'category' => 'category', 'lga' => 'lga', 'status' => 's.status', 'rating' => 's.rating', 'assigned' => 's.created_at', 'updated' => 's.updated_at'], '-updated');
 
 $agentId = $_SESSION['user_id'] ?? null;
 if (!$agentId)
@@ -31,6 +32,11 @@ if ($lgaFilter !== '') {
     $params[] = $lgaFilter;
 }
 
+[$searchSql, $searchParams] = search_sql(['s.business_name', 's.address'], 'q', true);
+if ($searchSql) {
+    $where .= " AND $searchSql";
+    $params = array_merge($params, $searchParams);
+}
 $countStmt = $db->prepare("
     SELECT COUNT(*)
     FROM services s
@@ -199,7 +205,7 @@ $assignedStmt = $db->prepare("
     LEFT JOIN service_categories sc ON sc.id = s.category_id
     LEFT JOIN lgas l ON l.id = s.lga_id
     WHERE $where
-    ORDER BY s.updated_at DESC
+    ORDER BY {$assignedOrder}
     LIMIT $limit OFFSET $offset
 ");
 $assignedStmt->execute($params);
@@ -432,17 +438,17 @@ require_once "../../includes/agent-sidebar.php";
             <h5 class="card-title">Assigned & Classified Businesses</h5>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table data-sort-default="-updated" data-search-param="q" class="table table-hover align-middle">
                         <thead>
                             <tr>
-                                <th>Business ID</th>
-                                <th>Business Name</th>
-                                <th>Category</th>
-                                <th>LGA</th>
-                                <th>Status</th>
-                                <th>Rating</th>
-                                <th>Assigned Date</th>
-                                <th>Last Update</th>
+                                <th data-sort-key="id">Business ID</th>
+                                <th data-sort-key="name">Business Name</th>
+                                <th data-sort-key="category">Category</th>
+                                <th data-sort-key="lga">LGA</th>
+                                <th data-sort-key="status">Status</th>
+                                <th data-sort-key="rating">Rating</th>
+                                <th data-sort-key="assigned">Assigned Date</th>
+                                <th data-sort-key="updated">Last Update</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>

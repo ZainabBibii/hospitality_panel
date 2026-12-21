@@ -2,6 +2,7 @@
 require_once "../../config/auth.php";
 requireRole(ROLE_AGENT);
 require_once "../../config/db.php";
+$servicesOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'location' => 'lga_name', 'rating' => 'final_rating', 'status' => 's.status', 'payment' => 's.payment_status', 'created' => 's.created_at'], '-created');
 require_once __DIR__ . "/../../config/uploads.php";
 require_once "../../config/visibility.php";
 
@@ -488,7 +489,7 @@ LEFT JOIN facilities f ON f.id = sf.facility_id
 WHERE " . implode(" AND ", $where) . "
 
 GROUP BY s.id
-ORDER BY s.created_at DESC
+ORDER BY {$servicesOrder}
 LIMIT %d OFFSET %d
 ";
 
@@ -1011,17 +1012,17 @@ include "../../includes/agent-sidebar.php";
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle" id="businessesTable">
+                            <table data-sort-default="-created" class="table table-hover align-middle" id="businessesTable">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Business</th>
+                                        <th data-sort-key="id">#</th>
+                                        <th data-sort-key="name">Business</th>
                                         <th>Images</th>
                                         <th>Facilities</th>
-                                        <th>Location</th>
-                                        <th>Rating</th>
-                                        <th>Status</th>
-                                        <th>Payment</th>
+                                        <th data-sort-key="location">Location</th>
+                                        <th data-sort-key="rating">Rating</th>
+                                        <th data-sort-key="status">Status</th>
+                                        <th data-sort-key="payment">Payment</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>

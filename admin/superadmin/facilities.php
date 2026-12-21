@@ -4,6 +4,7 @@ $page_title = "Facilities / Features Management";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+$facilitiesOrder = sort_order(['name' => 'f.name', 'category' => 'categories', 'status' => 'f.status'], 'name');
 
 /* ===============================
    AJAX HANDLERS
@@ -142,8 +143,9 @@ $facilities = $db->query("
     LEFT JOIN services s ON s.id = sf.service_id
     LEFT JOIN service_categories c ON c.id = s.category_id
     GROUP BY f.id
-    ORDER BY f.name ASC
+    ORDER BY {$facilitiesOrder}
 ")->fetchAll(PDO::FETCH_ASSOC);
+$facilities = search_rows($facilities, ['name', 'categories']);
 [$facilities, $pager] = paginate_array($facilities);
 
 $facilityCategoryMap = $db->query("
@@ -176,12 +178,12 @@ include "../../includes/superadmin-sidebar.php";
     </div>
 
     <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
+        <table data-sort-default="name" data-search-param="q" class="table table-bordered table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>Facility Name</th>
-                    <th>Category</th>
-                    <th>Status</th>
+                    <th data-sort-key="name">Facility Name</th>
+                    <th data-sort-key="category">Category</th>
+                    <th data-sort-key="status">Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>

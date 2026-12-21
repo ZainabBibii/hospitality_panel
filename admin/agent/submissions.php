@@ -2,6 +2,7 @@
 require_once "../../config/auth.php";
 requireRole(ROLE_AGENT);
 require_once "../../config/db.php";
+$submissionsOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'category' => 'category', 'lga' => 'lga', 'state' => 'state', 'rating' => 's.rating', 'status' => 's.status', 'date' => 's.created_at'], '-date');
 require_once __DIR__ . "/../../config/uploads.php";
 
 $agentId = (int) ($_SESSION['user_id'] ?? 0);
@@ -106,6 +107,11 @@ if (!empty($filterState)) {
 }
 
 /* COUNT */
+[$searchSql, $searchParams] = search_sql(['s.business_name', 's.address'], 'q', true);
+if ($searchSql) {
+    $where .= " AND $searchSql";
+    $params = array_merge($params, $searchParams);
+}
 $countStmt = $db->prepare("
     SELECT COUNT(*)
     FROM services s
@@ -124,7 +130,7 @@ $stmt = $db->prepare("
     LEFT JOIN lgas l ON l.id = s.lga_id
     LEFT JOIN states st ON st.id = s.state_id
     WHERE $where
-    ORDER BY s.created_at DESC
+    ORDER BY {$submissionsOrder}
     LIMIT $limit OFFSET $offset
 ");
 $stmt->execute($params);
@@ -307,17 +313,17 @@ include "../../includes/agent-sidebar.php";
 
         <div class="table-responsive">
 
-            <table class="table table-hover align-middle">
+            <table data-sort-default="-date" data-search-param="q" class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>ID</th>
-                        <th>Business</th>
-                        <th>Category</th>
-                        <th>LGA</th>
-                        <th>State</th>
-                        <th>Rating</th>
-                        <th>Status</th>
-                        <th>Date</th>
+                        <th data-sort-key="id">ID</th>
+                        <th data-sort-key="name">Business</th>
+                        <th data-sort-key="category">Category</th>
+                        <th data-sort-key="lga">LGA</th>
+                        <th data-sort-key="state">State</th>
+                        <th data-sort-key="rating">Rating</th>
+                        <th data-sort-key="status">Status</th>
+                        <th data-sort-key="date">Date</th>
                     </tr>
                 </thead>
 

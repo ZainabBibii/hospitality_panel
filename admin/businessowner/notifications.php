@@ -3,6 +3,7 @@ $page_title = "Notifications";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+$notificationsOrder = sort_order(['id' => 'nl.id', 'subject' => 'nt.title', 'message' => 'nl.message', 'date' => 'nl.created_at', 'status' => 'nl.status'], '-date');
 
 $ownerId = $_SESSION['user_id'];
 
@@ -39,6 +40,11 @@ if ($statusFilter !== '') {
 /* =====================================================
    COUNT TOTAL
 ===================================================== */
+[$searchSql, $searchParams] = search_sql(['nt.title', 'nl.message'], 'q');
+if ($searchSql) {
+    $where .= " AND $searchSql";
+    $params = array_merge($params, $searchParams);
+}
 $countStmt = $db->prepare("
     SELECT COUNT(*)
     FROM notification_logs nl
@@ -65,7 +71,7 @@ $stmt = $db->prepare("
     FROM notification_logs nl
     LEFT JOIN notification_templates nt ON nt.id = nl.template_id
     $where
-    ORDER BY nl.created_at DESC
+    ORDER BY {$notificationsOrder}
     LIMIT :limit OFFSET :offset
 ");
 
@@ -215,14 +221,14 @@ include "../../includes/businessowner-sidebar.php";
    <div class="table-wrapper">
     <div class="table-responsive">
 
-        <table class="table table-hover align-middle">
+        <table data-sort-default="-date" data-search-param="q" class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>#</th>
-                    <th>Subject</th>
-                    <th>Message</th>
-                    <th>Date</th>
-                    <th>Status</th>
+                    <th data-sort-key="id">#</th>
+                    <th data-sort-key="subject">Subject</th>
+                    <th data-sort-key="message">Message</th>
+                    <th data-sort-key="date">Date</th>
+                    <th data-sort-key="status">Status</th>
                 </tr>
             </thead>
 

@@ -4,6 +4,7 @@ $page_title = "Business Management";
 require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 require_once "../../config/db.php";
+$servicesOrder = sort_order(['id' => 's.id', 'name' => 's.business_name', 'contact' => 'u.full_name', 'type' => 'category', 'lga' => 'lga_name', 'rating' => 's.rating', 'status' => 's.status', 'payment' => 's.payment_status', 'created' => 's.created_at'], '-created');
 require_once __DIR__ . "/../../admin/helpers/mailer.php";
 require_once __DIR__ . "/../../vendor/tcpdf/tcpdf.php";
 require_once __DIR__ . "/../../admin/helpers/certificate.php";
@@ -481,7 +482,7 @@ $services = $db->prepare("
 
     GROUP BY s.id
 
-    ORDER BY s.created_at DESC
+    ORDER BY {$servicesOrder}
 
     LIMIT $perPage OFFSET $offset
 ");
@@ -988,17 +989,17 @@ VIEW MODAL BEAUTIFUL DESIGN
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover" id="businessesTable">
+                            <table data-sort-default="-created" class="table table-hover" id="businessesTable">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Business</th>
-                                        <th>Contact</th>
-                                        <th>Type</th>
-                                        <th>LGA</th>
-                                        <th>Rating</th>
-                                        <th>Status</th>
-                                        <th>Payment</th>
+                                        <th data-sort-key="id">#</th>
+                                        <th data-sort-key="name">Business</th>
+                                        <th data-sort-key="contact">Contact</th>
+                                        <th data-sort-key="type">Type</th>
+                                        <th data-sort-key="lga">LGA</th>
+                                        <th data-sort-key="rating">Rating</th>
+                                        <th data-sort-key="status">Status</th>
+                                        <th data-sort-key="payment">Payment</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>

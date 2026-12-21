@@ -3,6 +3,7 @@ $page_title = "Reviews & Ratings";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+$reviewsOrder = sort_order(['id' => 'r.id', 'date' => 'r.created_at', 'customer' => 'u.full_name', 'service' => 's.business_name', 'crating' => 'r.rating', 'reviews' => 's.review_count', 'sstatus' => 's.status', 'current' => 's.rating'], '-date');
 
 $ownerId = $_SESSION['user_id'];
 
@@ -57,6 +58,11 @@ if ($customerFilter !== '') {
    KPI CALCULATIONS
 ============================== */
 
+[$searchSql, $searchParams] = search_sql(['u.full_name', 's.business_name', 'r.review'], 'q');
+if ($searchSql) {
+    $where .= " AND $searchSql";
+    $params = array_merge($params, $searchParams);
+}
 $kpiStmt = $db->prepare("
     SELECT 
         COUNT(r.id) AS total_reviews,
@@ -131,7 +137,7 @@ $stmt = $db->prepare("
 
     $where
 
-    ORDER BY r.created_at DESC
+    ORDER BY {$reviewsOrder}
     LIMIT :limit OFFSET :offset
 ");
 
@@ -458,19 +464,19 @@ include "../../includes/businessowner-sidebar.php";
         <div class="card-body p-0">
 
             <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle mb-0">
+                <table data-sort-default="-date" data-search-param="q" class="table table-striped table-hover align-middle mb-0">
 
                     <thead class="table-light">
                         <tr>
-                            <th>ID</th>
-                            <th>Date</th>
-                            <th>Customer</th>
-                            <th>Service</th>
-                            <th>Customer Rating</th>
+                            <th data-sort-key="id">ID</th>
+                            <th data-sort-key="date">Date</th>
+                            <th data-sort-key="customer">Customer</th>
+                            <th data-sort-key="service">Service</th>
+                            <th data-sort-key="crating">Customer Rating</th>
                             <th>Service Rating</th>
-                            <th>Review Count</th>
-                            <th>Service Status</th>
-                            <th>Current Rating</th>
+                            <th data-sort-key="reviews">Review Count</th>
+                            <th data-sort-key="sstatus">Service Status</th>
+                            <th data-sort-key="current">Current Rating</th>
                             <th>Action</th>
                         </tr>
                     </thead>

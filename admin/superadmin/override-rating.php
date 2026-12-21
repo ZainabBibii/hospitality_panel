@@ -5,6 +5,7 @@ require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 
 require_once "../../config/db.php";
+$overrideOrder = sort_order(['name' => 'sv.business_name', 'category' => 'category', 'location' => 'state', 'agent' => 'agent_name', 'rating' => 'sv.rating', 'date' => 'rated_date'], '-date');
 require_once "../../admin/helpers/mailer.php";
 
 /* =========================================================
@@ -305,7 +306,7 @@ $stmt = $db->prepare("
 
     $whereSql
 
-    ORDER BY rated_date DESC
+    ORDER BY {$overrideOrder}
     LIMIT :limit OFFSET :offset
 ");
 
@@ -464,16 +465,16 @@ if (isset($_SESSION['error'])) {
 
 <div class="card-body table-responsive">
 
-<table class="table table-hover align-middle">
+<table data-sort-default="-date" class="table table-hover align-middle">
 
 <thead class="table-light">
 <tr>
-<th>Business Name</th>
-<th>Category</th>
-<th>Location</th>
-<th>Agent</th>
-<th>Current Rating</th>
-<th>Date Rated</th>
+<th data-sort-key="name">Business Name</th>
+<th data-sort-key="category">Category</th>
+<th data-sort-key="location">Location</th>
+<th data-sort-key="agent">Agent</th>
+<th data-sort-key="rating">Current Rating</th>
+<th data-sort-key="date">Date Rated</th>
 <th>Actions</th>
 </tr>
 </thead>
