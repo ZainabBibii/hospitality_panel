@@ -338,7 +338,7 @@ Apply Filters
 <div class="table-wrapper">
 <div class="table-responsive">
 
-<table class="table table-striped align-middle" id="ownersTable">
+<table class="table table-striped align-middle" id="ownersTable" data-no-tools>
 
 <thead class="table-primary">
 <tr>
@@ -358,10 +358,7 @@ Apply Filters
 
 
 <!-- Pagination -->
-<nav>
-<ul class="pagination justify-content-center"
-id="pagination"></ul>
-</nav>
+<nav id="pagination"></nav>
 
 </div>
 </div>
@@ -440,11 +437,12 @@ Send Message
 </main>
 <script>
 
-    const owners = <?= json_encode($owners) ?>;
+    const owners = (<?= json_encode($owners, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+        .map(o => ({ ...o, id: Number(o.id) }));
 
     let filtered = [...owners];
     let page = 1;
-    const perPage = 5;
+    const perPage = 10;
 
     /* ===============================
        SELECTED RECIPIENTS
@@ -523,23 +521,49 @@ Send Message
        RENDER SELECTED LIST
     ================================ */
 
+    const esc = TableTools.escapeHtml;
+
     function renderSelected() {
 
-        selectedRecipients.innerHTML = "";
-
-        selected.forEach(o => {
-
-            selectedRecipients.innerHTML += `
+        selectedRecipients.innerHTML = [...selected.values()].map(o => `
         <span class="badge bg-primary me-2">
-            ${o.full_name}
-            <input type="hidden" name="recipients[]" value="${o.id}">
+            ${esc(o.full_name)}
+            <input type="hidden" name="recipients[]" value="${Number(o.id)}">
             <span style="cursor:pointer;margin-left:6px;"
-                  onclick="removeRecipient(${o.id})">×</span>
-        </span>
-        `;
+                  onclick="removeRecipient(${Number(o.id)})">×</span>
+        </span>`).join("");
 
+    }
+
+    /* ===============================
+       SORTING (click a column header)
+    ================================ */
+
+    const sortKeys = { 1: "full_name", 2: "business_name", 3: "state" };
+    let sortKey = null;
+    let sortAsc = true;
+
+    ownersTable.querySelectorAll("thead th").forEach((th, index) => {
+        if (!sortKeys[index]) return;
+        th.style.cursor = "pointer";
+        th.title = "Sort";
+        th.addEventListener("click", () => {
+            sortAsc = sortKey === sortKeys[index] ? !sortAsc : true;
+            sortKey = sortKeys[index];
+            ownersTable.querySelectorAll("thead th").forEach(h => h.removeAttribute("aria-sort"));
+            th.setAttribute("aria-sort", sortAsc ? "ascending" : "descending");
+            sortRows();
+            page = 1;
+            renderTable();
         });
+    });
 
+    function sortRows() {
+        if (!sortKey) return;
+        filtered.sort((a, b) => {
+            const result = String(a[sortKey] || "").localeCompare(String(b[sortKey] || ""), undefined, { sensitivity: "base" });
+            return sortAsc ? result : -result;
+        });
     }
 
     /* ===============================
@@ -549,80 +573,56 @@ Send Message
     function renderTable() {
 
         const tbody = ownersTable.querySelector("tbody");
-        tbody.innerHTML = "";
-
         const start = (page - 1) * perPage;
-        const end = start + perPage;
+        const rows = filtered.slice(start, start + perPage);
 
-        filtered.slice(start, end).forEach(o => {
-
-            const checked = selected.has(o.id) ? "checked" : "";
-
-            tbody.innerHTML += `
+        tbody.innerHTML = rows.length
+            ? rows.map(o => `
         <tr>
             <td>
-                <input type="checkbox" class="cb" value="${o.id}" ${checked}>
+                <input type="checkbox" class="cb" value="${Number(o.id)}" ${selected.has(Number(o.id)) ? "checked" : ""}>
             </td>
-            <td>${o.full_name}</td>
-            <td>${o.business_name || ""}</td>
-            <td>${o.state || ""}</td>
-        </tr>
-        `;
+            <td>${esc(o.full_name || "")}</td>
+            <td>${esc(o.business_name || "")}</td>
+            <td>${esc(o.state || "")}</td>
+        </tr>`).join("")
+            : `<tr><td colspan="4" class="text-center text-muted py-4">No business owners match these filters.</td></tr>`;
 
+        selectAll.checked = rows.length > 0 && rows.every(o => selected.has(Number(o.id)));
+
+        TableTools.renderPager(pagination, page, perPage, filtered.length, (p) => {
+            page = p;
+            renderTable();
         });
 
-        renderPagination();
-
     }
 
     /* ===============================
-       PAGINATION
-    ================================ */
-
-    function renderPagination() {
-
-        pagination.innerHTML = "";
-
-        const pages = Math.ceil(filtered.length / perPage);
-
-        for (let i = 1; i <= pages; i++) {
-
-            pagination.innerHTML += `
-        <li class="page-item ${i === page ? 'active' : ''}">
-            <a href="#" class="page-link"
-               onclick="event.preventDefault();page=${i};renderTable();">
-               ${i}
-            </a>
-        </li>
-        `;
-
-        }
-
-    }
-
-    /* ===============================
-       APPLY FILTERS
+       FILTERS (apply as you type)
     ================================ */
 
     function applyFilters() {
 
-        const name = filterName.value.toLowerCase();
-        const business = filterBusiness.value.toLowerCase();
+        const name = filterName.value.toLowerCase().trim();
+        const business = filterBusiness.value.toLowerCase().trim();
         const state = filterState.value;
 
         filtered = owners.filter(o =>
-
-            (!name || o.full_name.toLowerCase().includes(name)) &&
+            (!name || (o.full_name || "").toLowerCase().includes(name)) &&
             (!business || (o.business_name || "").toLowerCase().includes(business)) &&
             (!state || o.state === state)
-
         );
 
+        sortRows();
         page = 1;
 
         renderTable();
 
     }
+
+    filterName.addEventListener("input", applyFilters);
+    filterBusiness.addEventListener("input", applyFilters);
+    filterState.addEventListener("change", applyFilters);
 
     /* ===============================
        CHECKBOX SELECTION
@@ -633,7 +633,7 @@ Send Message
         if (e.target.classList.contains("cb")) {
 
             const id = parseInt(e.target.value);
-            const owner = owners.find(o => o.id === id);
+            const owner = owners.find(o => Number(o.id) === id);
 
             if (e.target.checked) {
 
@@ -662,7 +662,7 @@ Send Message
             cb.checked = selectAll.checked;
 
             const id = parseInt(cb.value);
-            const owner = owners.find(o => o.id === id);
+            const owner = owners.find(o => Number(o.id) === id);
 
             if (cb.checked) {
                 selected.set(id, owner);

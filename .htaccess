@@ -31,6 +31,10 @@ RedirectMatch 404 /\.(git|svn|env|trash)(/|$)
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^(.+)$ $1.php [L]
 
+    # Missing images (deleted uploads, wrong paths) get a placeholder instead of a broken image
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule \.(jpe?g|png|gif|webp|bmp|svg)$ /assets/img/no-image.png [NC,L]
+
     # Anything else that isn't a real file or folder goes to index.php
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

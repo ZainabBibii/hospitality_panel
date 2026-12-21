@@ -200,7 +200,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     WHERE $where
 ");
                 $count->execute($params);
-                $pages = ceil($count->fetchColumn() / $limit);
+                $total = (int) $count->fetchColumn();
+                $pages = ceil($total / $limit);
 
                 /* DATA */
                 $stmt = $db->prepare("
@@ -232,7 +233,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 echo json_encode([
                     'success' => true,
                     'data' => $stmt->fetchAll(PDO::FETCH_ASSOC),
-                    'pages' => $pages
+                    'pages' => $pages,
+                    'total' => $total,
+                    'per_page' => $limit
                 ]);
                 exit;
 
@@ -1707,17 +1710,11 @@ include "../../includes/stateadmin-sidebar.php";
         });
     }
 
-    function renderPagination(totalPages, currentPage) {
-
-        let html = '';
-
-        for (let i = 1; i <= totalPages; i++) {
-            html += `<li class="page-item ${i == currentPage ? 'active' : ''}">
-            <a class="page-link" href="#" onclick="loadPayments(${i})">${i}</a>
-        </li>`;
-        }
-
-        document.querySelector('.pagination').innerHTML = html;
+    function renderPagination(total, perPage, currentPage) {
+        const nav = document.querySelector('nav[data-pager="server"]');
+        if (!nav) return;
+        nav.hidden = false;
+        TableTools.renderPager(nav, currentPage, perPage, total, loadPayments);
     }
 
     document.addEventListener('click', e => {
@@ -1787,7 +1784,7 @@ include "../../includes/stateadmin-sidebar.php";
             if (!r.success) return;
 
             renderTable(r.data);
-            renderPagination(r.pages, page);
+            renderPagination(r.total, r.per_page, page);
         });
     }
 

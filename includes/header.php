@@ -139,8 +139,9 @@ JS LIBRARIES
         });
     </script>
 
+    <script src="/assets/js/image-fallback.js"></script>
     <script src="/assets/js/sidebar-navigation.js"></script>
-    <script src="/assets/js/table-pager.js" defer></script>
+    <script src="/assets/js/table-tools.js"></script>
     <script>
         const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
         const Default = {

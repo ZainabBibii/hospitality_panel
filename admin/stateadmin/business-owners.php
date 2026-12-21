@@ -773,7 +773,7 @@ include "../../includes/stateadmin-sidebar.php";
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover" id="ownersTable">
+                    <table class="table table-hover" id="ownersTable" data-paginate="10">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -883,9 +883,6 @@ include "../../includes/stateadmin-sidebar.php";
                         </tbody>
 
                     </table>
-                    <nav>
-                        <ul class="pagination justify-content-end mt-3" id="pagination"></ul>
-                    </nav>
 
                 </div>
             </div>
@@ -1367,11 +1364,8 @@ include "../../includes/stateadmin-sidebar.php";
     });
 
     /* ============================
-            CLIENT-SIDE FILTER + PAGINATION
+            CLIENT-SIDE FILTERS
     ============================ */
-
-    const rowsPerPage = 5;
-    let currentPage = 1;
 
     const tbody = document.querySelector('#ownersTable tbody');
     const allRows = Array.from(tbody.querySelectorAll('tr'));
@@ -1380,7 +1374,6 @@ include "../../includes/stateadmin-sidebar.php";
     const statusFilter = document.getElementById('statusFilter');
     const businessTypeFilter = document.getElementById('businessTypeFilter');
     const lgaFilter = document.getElementById('lgaFilter');
-    const pagination = document.getElementById('pagination');
 
     /* ============================
        FILTER LOGIC
@@ -1421,63 +1414,18 @@ include "../../includes/stateadmin-sidebar.php";
         });
     }
 
+    // Shows the rows that match the filters; assets/js/table-tools.js pages and sorts them.
     function renderTable() {
-        const filtered = getFilteredRows();
-        const totalPages = Math.ceil(filtered.length / rowsPerPage);
-
-        allRows.forEach(r => r.style.display = 'none');
-
-        const start = (currentPage - 1) * rowsPerPage;
-        const end = start + rowsPerPage;
-
-        filtered.slice(start, end).forEach(r => {
-            r.style.display = '';
-        });
-
-        renderPagination(totalPages);
-    }
-
-    /* ============================
-       PAGINATION
-    ============================ */
-    function renderPagination(totalPages) {
-        pagination.innerHTML = '';
-        if (totalPages <= 1) return;
-
-        for (let i = 1; i <= totalPages; i++) {
-            const li = document.createElement('li');
-            li.className = 'page-item ' + (i === currentPage ? 'active' : '');
-            li.innerHTML = `<a href="#" class="page-link">${i}</a>`;
-            li.onclick = e => {
-                e.preventDefault();
-                currentPage = i;
-                renderTable();
-            };
-            pagination.appendChild(li);
-        }
+        const visible = new Set(getFilteredRows());
+        allRows.forEach(r => r.style.display = visible.has(r) ? '' : 'none');
     }
 
     /* ============================
        EVENTS
     ============================ */
-    document.getElementById('searchBtn').onclick = () => {
-        currentPage = 1;
-        renderTable();
-    };
-
-    [searchInput, statusFilter, businessTypeFilter, lgaFilter].forEach(el => {
-        el.addEventListener('change', () => {
-            currentPage = 1;
-            renderTable();
-        });
-    });
-
-    searchInput.addEventListener('keyup', e => {
-        if (e.key === 'Enter') {
-            currentPage = 1;
-            renderTable();
-        }
-    });
+    document.getElementById('searchBtn').onclick = renderTable;
+    searchInput.addEventListener('input', renderTable);
+    [statusFilter, businessTypeFilter, lgaFilter].forEach(el => el.addEventListener('change', renderTable));
 
     /* ============================
        INIT

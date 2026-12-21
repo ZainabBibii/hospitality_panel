@@ -282,6 +282,7 @@ filter:brightness(0.9);
 
 </style>
 
+    <script src="/assets/js/image-fallback.js"></script>
 </head>
 <body class="login-page">
 

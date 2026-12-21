@@ -104,14 +104,15 @@ if (!function_exists('pagination_url')) {
 if (!function_exists('pagination_links')) {
     /**
      * Pager: "Showing x–y of z" + Prev, page numbers (with … gaps), Next.
-     * Prints nothing when everything fits on one page.
+     * When everything fits on one page only an empty marker is printed, so
+     * assets/js/table-tools.js still knows the table is paginated on the server.
      *
      * $style: 'bootstrap' (admin dashboards) or 'tailwind' (business-owner pages).
      */
     function pagination_links(array $pager, string $anchor = '', string $style = 'bootstrap'): string
     {
         if ($pager['pages'] <= 1) {
-            return '';
+            return '<nav data-pager="server" hidden></nav>';
         }
 
         $page = $pager['page'];
@@ -167,13 +168,13 @@ if (!function_exists('pagination_links')) {
         }
 
         if ($style === 'tailwind') {
-            return '<nav class="flex flex-wrap justify-between items-center gap-2 p-6 border-t border-black/10" aria-label="Pagination">'
+            return '<nav class="flex flex-wrap justify-between items-center gap-2 p-6 border-t border-black/10" aria-label="Pagination" data-pager="server">'
                 . '<span class="text-sm text-gray-500">' . $summary . '</span>'
                 . '<div class="flex flex-wrap items-center gap-2">' . $links . '</div>'
                 . '</nav>';
         }
 
-        return '<nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Pagination">'
+        return '<nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Pagination" data-pager="server">'
             . '<small class="text-muted">' . $summary . '</small>'
             . '<ul class="pagination pagination-sm mb-0">' . $links . '</ul>'
             . '</nav>';
