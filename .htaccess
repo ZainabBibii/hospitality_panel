@@ -21,7 +21,11 @@ RedirectMatch 404 /\.(git|svn|env|trash)(/|$)
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # Redirect /page.php to /page (hides the extension)
+    # Redirect /page.php to /page (hides the extension) for browser page views only.
+    # Never for the API or form posts: a redirect turns the app's POST requests
+    # (login, bookings, payments, agent sync) into failed GET requests.
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{REQUEST_URI} !^/(api|payment|webhook)s?/ [NC]
     RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
     RewriteRule ^ /%1 [R=301,L,NE]
 
