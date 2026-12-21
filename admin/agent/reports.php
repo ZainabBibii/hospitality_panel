@@ -7,10 +7,6 @@ $agentId = (int) ($_SESSION['user_id'] ?? 0);
 if (!$agentId)
     exit("Unauthorized");
 
-function esc($v)
-{
-    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-}
 
 /* =====================================================
 | FILTERS

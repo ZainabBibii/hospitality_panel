@@ -13,27 +13,7 @@ require_once __DIR__ . "/../../config/db.php";
    SAFE JSON RESPONSE
 ========================================================= */
 
-function safeResponse(
-    bool $status,
-    string $message,
-    $data = null,
-    int $statusCode = 200
-) {
-
-    http_response_code($statusCode);
-
-    if (ob_get_length()) {
-        ob_clean();
-    }
-
-    echo json_encode([
-        "status" => $status,
-        "message" => $message,
-        "data" => $data
-    ]);
-
-    exit;
-}
+require_once __DIR__ . "/../helpers/response.php";
 
 /* =========================================================
    READ JSON INPUT
@@ -164,14 +144,8 @@ try {
 
 } catch (PDOException $e) {
 
-    safeResponse(
-        false,
-        "Failed to validate service",
-        [
-            "error" => $e->getMessage()
-        ],
-        500
-    );
+    error_log('[save_dynamic_field] ' . $e->getMessage());
+        safeResponse(false, "Failed to validate service", null, 500);
 }
 
 /* =========================================================
@@ -210,14 +184,8 @@ try {
 
 } catch (PDOException $e) {
 
-    safeResponse(
-        false,
-        "Failed to fetch field",
-        [
-            "error" => $e->getMessage()
-        ],
-        500
-    );
+    error_log('[save_dynamic_field] ' . $e->getMessage());
+        safeResponse(false, "Failed to fetch field", null, 500);
 }
 
 /* =========================================================
@@ -251,14 +219,8 @@ try {
 
 } catch (PDOException $e) {
 
-    safeResponse(
-        false,
-        "Field validation failed",
-        [
-            "error" => $e->getMessage()
-        ],
-        500
-    );
+    error_log('[save_dynamic_field] ' . $e->getMessage());
+        safeResponse(false, "Field validation failed", null, 500);
 }
 
 /* =========================================================
@@ -296,14 +258,8 @@ if ($optionId !== null) {
 
     } catch (PDOException $e) {
 
-        safeResponse(
-            false,
-            "Option validation failed",
-            [
-                "error" => $e->getMessage()
-            ],
-            500
-        );
+        error_log('[save_dynamic_field] ' . $e->getMessage());
+        safeResponse(false, "Option validation failed", null, 500);
     }
 }
 
@@ -437,13 +393,6 @@ try {
         $db->rollBack();
     }
 
-    safeResponse(
-        false,
-        "Failed to save dynamic field",
-        [
-            "error" => $e->getMessage(),
-            "code" => $e->getCode()
-        ],
-        500
-    );
+    error_log('[save_dynamic_field] ' . $e->getMessage());
+        safeResponse(false, "Failed to save dynamic field", null, 500);
 }

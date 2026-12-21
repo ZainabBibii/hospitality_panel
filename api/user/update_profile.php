@@ -10,8 +10,9 @@ if (empty($data['token'])) {
 }
 
 $token      = $data['token'];
-$fullName   = $data['full_name'] ?? null;
-$email      = $data['email'] ?? null;
+// Empty values mean "leave unchanged".
+$fullName   = trim((string) ($data['full_name'] ?? '')) ?: null;
+$email      = strtolower(trim((string) ($data['email'] ?? ''))) ?: null;
 $latitude   = $data['latitude'] ?? null;
 $longitude  = $data['longitude'] ?? null;
 $stateName  = $data['state_name'] ?? null;
@@ -35,6 +36,21 @@ try {
     }
 
     $userId = $user['id'];
+
+    if ($fullName !== null && mb_strlen($fullName) > 150) {
+        jsonResponse(false, "Name is too long.", null, 422);
+    }
+
+    if ($email !== null) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            jsonResponse(false, "Please enter a valid e-mail address.", null, 422);
+        }
+        $taken = $db->prepare("SELECT COUNT(*) FROM users WHERE LOWER(email) = ? AND id <> ?");
+        $taken->execute([$email, $userId]);
+        if ($taken->fetchColumn()) {
+            jsonResponse(false, "This e-mail address is already used by another account.", null, 409);
+        }
+    }
     $stateId = null;
     $lgaId   = null;
 
@@ -55,15 +71,10 @@ try {
         $stmt->execute(['name' => $stateName]);
         $state = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // Only link to an existing state – app users must not be able to
+        // add new states to the admin lists.
         if ($state) {
             $stateId = $state['id'];
-        } else {
-            $insert = $db->prepare("
-                INSERT INTO states (name, status, created_at)
-                VALUES (:name, 1, NOW())
-            ");
-            $insert->execute(['name' => $stateName]);
-            $stateId = $db->lastInsertId();
         }
     }
 
@@ -89,16 +100,6 @@ try {
 
         if ($lga) {
             $lgaId = $lga['id'];
-        } else {
-            $insert = $db->prepare("
-                INSERT INTO lgas (state_id, name, status, created_at)
-                VALUES (:state_id, :name, 1, NOW())
-            ");
-            $insert->execute([
-                'state_id' => $stateId,
-                'name' => $lgaName
-            ]);
-            $lgaId = $db->lastInsertId();
         }
     }
 
@@ -131,6 +132,7 @@ try {
 
     jsonResponse(true, "Profile updated successfully");
 
-} catch (Exception $e) {
-    jsonResponse(false, "Server error");
+} catch (Throwable $e) {
+    error_log('[update_profile] ' . $e->getMessage());
+    jsonResponse(false, "Server error", null, 500);
 }

@@ -6,6 +6,7 @@ require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 $ownerId = $_SESSION['user_id'];
 
@@ -166,33 +167,13 @@ if (isset($_POST['update_service'])) {
        UPLOAD IMAGES
     ================================ */
 
-    if (!empty($_FILES['gallery_images']['name'][0])) {
-
-        foreach ($_FILES['gallery_images']['tmp_name'] as $key => $tmpName) {
-
-            if (!$tmpName) continue;
-
-            $filename = uniqid() . "_" . basename($_FILES['gallery_images']['name'][$key]);
-
-            $uploadPath = "uploads/services/" . $filename;
-
-            move_uploaded_file(
-                $tmpName,
-                $_SERVER['DOCUMENT_ROOT'] . "/" . $uploadPath
-            );
-
-            $insertImage = $db->prepare("
+    $uploadErrors = [];
+    foreach (upload_images($_FILES['gallery_images'] ?? null, 'services', 'service', $uploadErrors) as $key => $uploadPath) {
+        $db->prepare("
             INSERT INTO service_images
             (service_id,image_path,sort_order,created_at)
             VALUES (?,?,?,NOW())
-            ");
-
-            $insertImage->execute([
-                $serviceId,
-                $uploadPath,
-                $key
-            ]);
-        }
+        ")->execute([$serviceId, $uploadPath, $key]);
     }
 
     header("Location: edit-service.php?id=" . $serviceId);

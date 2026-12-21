@@ -1,25 +1,15 @@
 <?php
-require_once "../../config/db.php";
-require_once "../helpers/response.php";
-
-$data = json_decode(file_get_contents("php://input"), true);
-
-$serviceId = $data['service_id'] ?? null;
-$ruleId = $data['rule_id'] ?? null;
-$score = $data['score'] ?? null;
-
-if (!$serviceId || !$ruleId || $score === null) {
-    jsonResponse(false, "Invalid data");
-    exit;
-}
-
-// Insert or update
-$stmt = $db->prepare("
-    INSERT INTO service_scores (service_id, rule_id, score)
-    VALUES (?, ?, ?)
-    ON DUPLICATE KEY UPDATE score = VALUES(score)
-");
-
-$stmt->execute([$serviceId, $ruleId, $score]);
-
-jsonResponse(true, "Saved");
+/**
+ * Retired endpoint.
+ *
+ * It changed services without any login check and is not used by the
+ * website or the current app. Agents now submit through
+ * submit_questionnaire.php, which checks the agent's token and ownership.
+ */
+header("Content-Type: application/json");
+http_response_code(410);
+echo json_encode([
+    "status" => false,
+    "message" => "This endpoint has been retired. Please update the DisNaija app.",
+    "error_code" => "ENDPOINT_RETIRED",
+]);

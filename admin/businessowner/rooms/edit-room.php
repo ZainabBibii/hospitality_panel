@@ -6,6 +6,7 @@ require_once "../../../config/auth.php";
 requireRole(ROLE_OWNER);
 
 require_once "../../../config/db.php";
+require_once __DIR__ . "/../../../config/uploads.php";
 
 $ownerId = $_SESSION['user_id'] ?? 0;
 
@@ -184,60 +185,14 @@ if (isset($_POST['update_room'])) {
             !empty($_FILES['room_images']['name'][0])
         ) {
 
-            $uploadDir = $_SERVER['DOCUMENT_ROOT'] . "/uploads/rooms/";
-
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
-            }
-
-            $allowedExtensions = [
-                'jpg',
-                'jpeg',
-                'png',
-                'gif',
-                'webp'
-            ];
-
             $imageInsert = $db->prepare("
-                INSERT INTO room_images
-                (
-                    room_id,
-                    image_path,
-                    created_at
-                )
-                VALUES
-                (
-                    ?, ?, NOW()
-                )
+                INSERT INTO room_images (room_id, image_path, created_at)
+                VALUES (?, ?, NOW())
             ");
 
-            foreach ($_FILES['room_images']['tmp_name'] as $key => $tmpName) {
-
-                if (empty($tmpName)) {
-                    continue;
-                }
-
-                $originalName = $_FILES['room_images']['name'][$key] ?? '';
-
-                $extension = strtolower(
-                    pathinfo($originalName, PATHINFO_EXTENSION)
-                );
-
-                if (!in_array($extension, $allowedExtensions)) {
-                    continue;
-                }
-
-                $fileName = time() . "_" . uniqid() . "." . $extension;
-
-                $destination = $uploadDir . $fileName;
-
-                if (move_uploaded_file($tmpName, $destination)) {
-
-                    $imageInsert->execute([
-                        $roomId,
-                        "uploads/rooms/" . $fileName
-                    ]);
-                }
+            $uploadErrors = [];
+            foreach (upload_images($_FILES['room_images'], 'rooms', 'room', $uploadErrors) as $path) {
+                $imageInsert->execute([$roomId, $path]);
             }
         }
 

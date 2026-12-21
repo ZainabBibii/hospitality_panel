@@ -2,18 +2,40 @@
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+require_once "../../config/uploads.php";
 
-$serviceId = (int)$_POST['service_id'];
+header('Content-Type: application/json');
 
-foreach ($_FILES['images']['tmp_name'] as $i => $tmp) {
-    $name = time() . '_' . $_FILES['images']['name'][$i];
-    $path = "/uploads/services/" . $name;
-    move_uploaded_file($tmp, $_SERVER['DOCUMENT_ROOT'] . $path);
-
-    $db->prepare("
-        INSERT INTO service_images (service_id, image_path, sort_order)
-        VALUES (?, ?, 0)
-    ")->execute([$serviceId, $path]);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'POST required']);
+    exit;
 }
 
-echo json_encode(['message' => 'Images uploaded']);
+$serviceId = (int) ($_POST['service_id'] ?? 0);
+
+$exists = $db->prepare("SELECT COUNT(*) FROM services WHERE id = ?");
+$exists->execute([$serviceId]);
+if (!$serviceId || !$exists->fetchColumn()) {
+    http_response_code(404);
+    echo json_encode(['success' => false, 'message' => 'Service not found']);
+    exit;
+}
+
+$errors = [];
+$paths = upload_images($_FILES['images'] ?? null, 'services', 'service', $errors);
+
+$insert = $db->prepare("
+    INSERT INTO service_images (service_id, image_path, sort_order)
+    VALUES (?, ?, 0)
+");
+foreach ($paths as $path) {
+    $insert->execute([$serviceId, '/' . $path]);
+}
+
+echo json_encode([
+    'success' => (bool) $paths,
+    'message' => $paths ? count($paths) . ' image(s) uploaded' : 'No valid images were uploaded',
+    'uploaded' => count($paths),
+    'errors' => $errors,
+]);

@@ -24,29 +24,7 @@ header(
     'Content-Type: application/json; charset=utf-8'
 );
 
-function jsonResponse(
-    bool $success,
-    string $message,
-    array $extra = [],
-    int $code = 200
-): void {
-
-    http_response_code($code);
-
-    echo json_encode(
-        array_merge(
-            [
-                'success' => $success,
-                'message' => $message,
-            ],
-            $extra
-        ),
-        JSON_UNESCAPED_SLASHES |
-        JSON_UNESCAPED_UNICODE
-    );
-
-    exit;
-}
+require_once __DIR__ . '/helpers/abssin_response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(

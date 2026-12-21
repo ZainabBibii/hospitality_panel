@@ -15,6 +15,9 @@ try {
     die("Service temporarily unavailable. Please try again shortly.");
 }
 
+require_once __DIR__ . "/db_helpers.php";
+require_once __DIR__ . "/helpers.php";
+
 // Apply pending schema upgrades (no-op after the first successful run).
 require_once __DIR__ . "/schema.php";
 ensureSchema($db);

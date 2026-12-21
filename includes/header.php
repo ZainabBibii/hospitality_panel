@@ -80,7 +80,6 @@ if (
 <head>
     <meta charset="UTF-8">
     <title><?= $page_title ?? "Dashboard"; ?></title>
-    <link rel="stylesheet" href="/assets/css/adminlte.min.css">
     <link rel="stylesheet" href="/assets/css/sidebar-custom.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oJbL8Q3J5J5FQ=="
@@ -95,14 +94,11 @@ if (
 JS LIBRARIES 
 ========================================================== -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsvectormap"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
         integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g=" crossorigin="anonymous"></script>
@@ -123,12 +119,8 @@ JS LIBRARIES
     <!-- Third Party Plugins -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
         crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
-        crossorigin="anonymous" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
         integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0=" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css"
-        integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4=" crossorigin="anonymous" />
 
     <!-- Leaflet FIRST -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
@@ -147,7 +139,7 @@ JS LIBRARIES
         });
     </script>
 
-    <script src="../../assets/js/sidebar-navigation.js"></script>
+    <script src="/assets/js/sidebar-navigation.js"></script>
     <script>
         const SELECTOR_SIDEBAR_WRAPPER = ".sidebar-wrapper";
         const Default = {
@@ -172,34 +164,6 @@ JS LIBRARIES
         });
     </script>
     <!--end::OverlayScrollbars Configure-->
-    <!-- Image path runtime fix -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            // Find the link tag for the main AdminLTE CSS file.
-            const cssLink = document.querySelector(
-                'link[href*="/assets/css/adminlte.css"]'
-            );
-            if (!cssLink) {
-                return; // Exit if the link isn't found
-            }
-            // Extract the base path from the CSS href.
-            // e.g., from "../css/adminlte.css", we get "../"
-            // e.g., from "./css/adminlte.css", we get "./"
-            const cssHref = cssLink.getAttribute("href");
-            const deploymentPath = cssHref.slice(
-                0,
-                cssHref.indexOf("/assets/css/adminlte.css")
-            );
-            // Find all images with absolute paths and fix them.
-            document.querySelectorAll('img[src^="/assets/"]').forEach((img) => {
-                const originalSrc = img.getAttribute("src");
-                if (originalSrc) {
-                    const relativeSrc = originalSrc.slice(1); // Remove leading '/'
-                    img.src = deploymentPath + relativeSrc;
-                }
-            });
-        });
-    </script>
     <style>
         h3 {
             font-size: 1.75rem !important;

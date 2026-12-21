@@ -1,6 +1,7 @@
 <?php
 require_once "../../config/db.php";
 require_once "../helpers/response.php";
+require_once "../../config/uploads.php";
 
 if (empty($_POST['token']) || empty($_FILES['image'])) {
     jsonResponse(false, "Token and image required");
@@ -26,23 +27,11 @@ try {
 
     $userId = $user['id'];
 
-    // 📁 Upload directory
-    $uploadDir = "../../uploads/profile/";
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
+    try {
+        $dbPath = "/" . upload_image($_FILES['image'], 'profile', 'profile_' . (int) $userId);
+    } catch (UploadException $e) {
+        jsonResponse(false, $e->getMessage(), null, 422);
     }
-
-    $file = $_FILES['image'];
-    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $filename = "profile_" . time() . "_" . $userId . "." . $ext;
-
-    $targetPath = $uploadDir . $filename;
-
-    if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-        jsonResponse(false, "Image upload failed");
-    }
-
-    $dbPath = "/uploads/profile/" . $filename;
 
     // 🔄 Update database
     $update = $db->prepare("
@@ -61,6 +50,7 @@ try {
         "profile_image" => $dbPath
     ]);
 
-} catch (Exception $e) {
-    jsonResponse(false, "Server error");
+} catch (Throwable $e) {
+    error_log('[upload_profile_image] ' . $e->getMessage());
+    jsonResponse(false, "Server error", null, 500);
 }

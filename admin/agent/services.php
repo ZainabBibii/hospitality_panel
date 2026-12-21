@@ -2,6 +2,7 @@
 require_once "../../config/auth.php";
 requireRole(ROLE_AGENT);
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 require_once "../../config/visibility.php";
 
 $agentId = (int) ($_SESSION['user_id'] ?? 0);
@@ -12,10 +13,6 @@ if (!$agentId || !$stateId) {
     exit("Unauthorized");
 }
 
-function esc($v)
-{
-    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-}
 
 /* =====================================================
 | AJAX: SERVICE DETAILS (SAME FILE)
@@ -49,36 +46,36 @@ if (isset($_GET['action']) && $_GET['action'] === 'service_details') {
     }
 
     // Images
-    $service['images'] = $db->query("
+    $service['images'] = db_column($db, "
         SELECT image_path
         FROM service_images
-        WHERE service_id = $serviceId
-    ")->fetchAll(PDO::FETCH_COLUMN);
+        WHERE service_id = ?
+    ", [$serviceId]);
 
     // Facilities
-    $service['facilities'] = $db->query("
+    $service['facilities'] = db_column($db, "
         SELECT f.name
         FROM service_facilities sf
         JOIN facilities f ON f.id = sf.facility_id
-        WHERE sf.service_id = $serviceId
-    ")->fetchAll(PDO::FETCH_COLUMN);
+        WHERE sf.service_id = ?
+    ", [$serviceId]);
 
     // Ratings history
-    $service['ratings'] = $db->query("
+    $service['ratings'] = db_rows($db, "
         SELECT r.rating, r.review, r.created_at, u.full_name
         FROM service_reviews r
         JOIN users u ON u.id = r.user_id
-        WHERE r.service_id = $serviceId
+        WHERE r.service_id = ?
         ORDER BY r.created_at DESC
-    ")->fetchAll(PDO::FETCH_ASSOC);
+    ", [$serviceId]);
 
     // Payment history
-    $service['payments'] = $db->query("
+    $service['payments'] = db_rows($db, "
         SELECT type, amount, status, created_at
         FROM transactions
-        WHERE service_id = $serviceId
+        WHERE service_id = ?
         ORDER BY created_at DESC
-    ")->fetchAll(PDO::FETCH_ASSOC);
+    ", [$serviceId]);
 
     echo json_encode($service);
     exit;
@@ -107,9 +104,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_service'])) {
 
         /* Upload Logo */
         $logoPath = null;
-        if (!empty($_FILES['company_logo']['name'])) {
-            $logoPath = "uploads/logos/" . time() . "_" . $_FILES['company_logo']['name'];
-            move_uploaded_file($_FILES['company_logo']['tmp_name'], "../../" . $logoPath);
+        if (upload_was_sent($_FILES['company_logo'] ?? null)) {
+            try {
+                $logoPath = upload_image($_FILES['company_logo'], 'logos', 'logo');
+            } catch (UploadException $e) {
+                error_log('[agent services] logo: ' . $e->getMessage());
+            }
         }
 
         /* INSERT SERVICE (ALL COLUMNS) */
@@ -175,15 +175,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_service'])) {
         $serviceId = $db->lastInsertId();
 
         /* SERVICE IMAGES */
-        if (!empty($_FILES['service_images']['name'][0])) {
-            foreach ($_FILES['service_images']['tmp_name'] as $k => $tmp) {
-                $path = "uploads/services/" . time() . "_" . $_FILES['service_images']['name'][$k];
-                move_uploaded_file($tmp, "../../" . $path);
-
-                $db->prepare("INSERT INTO service_images (service_id,image_path,sort_order,created_at)
-                              VALUES (?,?,?,NOW())")
-                    ->execute([$serviceId, $path, $k + 1]);
-            }
+        $uploadErrors = [];
+        foreach (upload_images($_FILES['service_images'] ?? null, 'services', 'service', $uploadErrors) as $k => $path) {
+            $db->prepare("INSERT INTO service_images (service_id,image_path,sort_order,created_at)
+                          VALUES (?,?,?,NOW())")
+                ->execute([$serviceId, $path, $k + 1]);
         }
 
         /* ROOMS */
@@ -220,24 +216,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_service'])) {
                 /* ROOM IMAGES TABLE */
                 if (!empty($_FILES['room_images']['name'][$i])) {
 
-                    foreach ($_FILES['room_images']['name'][$i] as $imgIndex => $imgName) {
-
-                        if (
-                            !empty($imgName) &&
-                            $_FILES['room_images']['error'][$i][$imgIndex] === 0
-                        ) {
-
-                            $tmp = $_FILES['room_images']['tmp_name'][$i][$imgIndex];
-
-                            $imgPath = "uploads/rooms/" . time() . "_" . $imgName;
-
-                            move_uploaded_file($tmp, "../../" . $imgPath);
-
-                            $db->prepare("
-                INSERT INTO room_images (room_id,image_path,created_at)
-                VALUES (?,?,NOW())
-            ")->execute([$roomId, $imgPath]);
-                        }
+                    foreach (upload_images($_FILES['room_images'], 'rooms', 'room', $uploadErrors, $i) as $imgPath) {
+                        $db->prepare("
+                            INSERT INTO room_images (room_id,image_path,created_at)
+                            VALUES (?,?,NOW())
+                        ")->execute([$roomId, $imgPath]);
                     }
                 }
             }
@@ -316,8 +299,29 @@ if (isset($_GET['action']) && $_GET['action'] === 'load_questions') {
 }
 
 if (isset($_POST['submit_questionnaire'])) {
+    header('Content-Type: application/json');
 
-    $serviceId = $_POST['service_id'];
+    $serviceId = (int) ($_POST['service_id'] ?? 0);
+
+    // Only the agent who registered the business may rate it, and only
+    // before it has been approved.
+    $own = $db->prepare("
+        SELECT status FROM services
+        WHERE id = ? AND agent_id = ? AND state_id = ?
+    ");
+    $own->execute([$serviceId, $agentId, $stateId]);
+    $currentStatus = $own->fetchColumn();
+
+    if ($currentStatus === false) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Unauthorized']);
+        exit;
+    }
+    if (in_array($currentStatus, ['approved', 'onboarded'], true)) {
+        http_response_code(409);
+        echo json_encode(['error' => 'This business is already approved and cannot be re-rated.']);
+        exit;
+    }
 
     $totalScore = 0;
     $maxScore = 0;
@@ -333,7 +337,7 @@ if (isset($_POST['submit_questionnaire'])) {
         if ($q['question_type'] === 'facility') {
 
             if (!empty($_POST['facility'][$q['id']])) {
-                foreach ($_POST['facility'][$q['id']] as $fid) {
+                foreach (array_unique(array_map('intval', (array) $_POST['facility'][$q['id']])) as $fid) {
 
                     $score = $db->prepare("
                         SELECT score_if_available
@@ -346,12 +350,14 @@ if (isset($_POST['submit_questionnaire'])) {
             }
 
         } else {
-            $totalScore += (float) ($_POST['answer'][$q['id']] ?? 0);
+            // never trust a score above the question's maximum
+            $answer = (float) ($_POST['answer'][$q['id']] ?? 0);
+            $totalScore += max(0, min((float) $q['max_score'], $answer));
         }
     }
 
     $rating = $maxScore > 0
-        ? round(($totalScore / $maxScore) * 5)
+        ? (int) max(0, min(5, round(($totalScore / $maxScore) * 5)))
         : 0;
 
     $fee = $db->prepare("SELECT price FROM standard_rate_chart WHERE star_category=?");
@@ -388,28 +394,28 @@ $lgaId = (int) ($_GET['lga_id'] ?? 0);
 /* ======================================================
 | STATS (AGENT + STATE)
 ====================================================== */
-$totalBusinesses = (int) $db->query("
+$totalBusinesses = (int) db_value($db, "
     SELECT COUNT(*) FROM services
-    WHERE agent_id = $agentId AND state_id = $stateId
-")->fetchColumn();
+    WHERE agent_id = ? AND state_id = ?
+", [$agentId, $stateId]);
 
-$pendingBusinesses = (int) $db->query("
+$pendingBusinesses = (int) db_value($db, "
     SELECT COUNT(*) FROM services
-    WHERE agent_id = $agentId AND state_id = $stateId AND status = 'pending'
-")->fetchColumn();
+    WHERE agent_id = ? AND state_id = ? AND status = 'pending'
+", [$agentId, $stateId]);
 
-$paymentDue = (int) $db->query("
+$paymentDue = (int) db_value($db, "
     SELECT COUNT(*) FROM services
-    WHERE agent_id = $agentId AND state_id = $stateId
+    WHERE agent_id = ? AND state_id = ?
     AND payment_status IN ('due','overdue')
-")->fetchColumn();
+", [$agentId, $stateId]);
 
-$avgRating = (float) $db->query("
+$avgRating = (float) db_value($db, "
     SELECT IFNULL(AVG(r.rating),0)
     FROM services s
     LEFT JOIN service_reviews r ON r.service_id = s.id
-    WHERE s.agent_id = $agentId AND s.state_id = $stateId
-")->fetchColumn();
+    WHERE s.agent_id = ? AND s.state_id = ?
+", [$agentId, $stateId]);
 
 /* ======================================================
 | FORM DATA

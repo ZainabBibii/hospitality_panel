@@ -5,6 +5,7 @@ $page_title = "Login Screen Settings";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 /* =========================
    LOAD SETTINGS
@@ -36,34 +37,17 @@ $stmt->execute([$k, trim($v)]);
 }
 }
 
-/* Upload Logo */
+/* Upload logo and background */
 
-if(!empty($_FILES['login_logo']['name'])){
-
-    $dir = "../../uploads/system/";
-    if(!is_dir($dir)) mkdir($dir,0777,true);
-
-    $ext = pathinfo($_FILES['login_logo']['name'], PATHINFO_EXTENSION);
-    $file = "login_logo.".$ext;
-
-    move_uploaded_file($_FILES['login_logo']['tmp_name'],$dir.$file);
-
-    $stmt->execute(["login_logo","/uploads/system/".$file]);
-}
-
-/* Upload Background */
-
-if(!empty($_FILES['login_bg']['name'])){
-
-$dir = "../../uploads/system/";
-if(!is_dir($dir)) mkdir($dir,0777,true);
-
-$ext = pathinfo($_FILES['login_bg']['name'], PATHINFO_EXTENSION);
-$file = "login_bg.".$ext;
-
-move_uploaded_file($_FILES['login_bg']['tmp_name'],$dir.$file);
-
-$stmt->execute(["login_bg","/uploads/system/".$file]);
+foreach (['login_logo' => 'login_logo', 'login_bg' => 'login_bg'] as $input => $key) {
+    if (!upload_was_sent($_FILES[$input] ?? null)) {
+        continue;
+    }
+    try {
+        $stmt->execute([$key, "/" . upload_image($_FILES[$input], 'system', $key)]);
+    } catch (UploadException $e) {
+        error_log('[login settings] ' . $input . ': ' . $e->getMessage());
+    }
 }
 
 header("Location: login-settings.php?success=1");

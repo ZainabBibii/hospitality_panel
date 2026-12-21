@@ -10,14 +10,6 @@ include "../../includes/superadmin-sidebar.php";
 | Helper
 |--------------------------------------------------------------------------
 */
-function esc($value): string
-{
-    return htmlspecialchars(
-        (string) ($value ?? ''),
-        ENT_QUOTES,
-        'UTF-8'
-    );
-}
 /*
 |--------------------------------------------------------------------------
 | ABSSIN / EDRIC STATE CONFIGURATION

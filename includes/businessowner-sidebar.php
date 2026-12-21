@@ -1,10 +1,7 @@
 <?php
 $current_page = basename($_SERVER['PHP_SELF']);
 
-function isActive(array $pages, $current_page)
-{
-    return in_array($current_page, $pages);
-}
+require_once __DIR__ . "/../config/helpers.php";
 
 /* ================================
    PAGE GROUPS

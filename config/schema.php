@@ -9,7 +9,7 @@
  * partially applied upgrade simply completes on the next request.
  */
 
-const DISNAIJA_SCHEMA_VERSION = 3;
+const DISNAIJA_SCHEMA_VERSION = 4;
 
 /* =====================================================
    APP SETTINGS HELPERS
@@ -173,6 +173,11 @@ function ensureSchema(PDO $db): void
             app_setting_default($db, 'abssin_endpoint_validate', '/bank/payments/validate-customer');
             app_setting_default($db, 'abssin_endpoint_individual', '/taxpayer/merchant-create-individual');
             app_setting_default($db, 'abssin_endpoint_non_individual', '/taxpayer/merchant-create-non-individual');
+        }
+
+        /* ---------- v4: manual payment reference used by State Admin "record payment" ---------- */
+        if ($current < 4) {
+            schema_add_column($db, 'bookings', 'reference', "VARCHAR(191) NULL");
         }
 
         app_setting_set($db, 'schema_version', DISNAIJA_SCHEMA_VERSION);

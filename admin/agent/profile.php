@@ -5,6 +5,7 @@ require_once "../../config/auth.php";
 requireRole(ROLE_AGENT); // ✅ FIXED
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 $userId = $_SESSION['user_id'];
 
@@ -29,15 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     /* IMAGE */
     if (!empty($_FILES['profile_image']['name'])) {
 
-        $dir = "../../uploads/profile/";
-        if (!is_dir($dir)) mkdir($dir, 0777, true);
-
-        $filename = "agent_" . time() . ".jpg";
-
-        move_uploaded_file($_FILES['profile_image']['tmp_name'], $dir . $filename);
-
-        $db->prepare("UPDATE users SET profile_image=? WHERE id=?")
-            ->execute(["/uploads/profile/" . $filename, $userId]);
+        try {
+            $path = upload_image($_FILES['profile_image'], 'profile', 'agent');
+            $db->prepare("UPDATE users SET profile_image=? WHERE id=?")
+                ->execute(["/" . $path, $userId]);
+        } catch (UploadException $e) {
+            error_log('[agent profile] ' . $e->getMessage());
+        }
     }
 
     /* PASSWORD */
@@ -116,7 +115,7 @@ include "../../includes/agent-sidebar.php";
 
 <div class="card text-center p-3">
     <img id="preview"
-        src="<?= $user['profile_image'] ?: '/uploads/default.png' ?>"
+        src="<?= $user['profile_image'] ?: '/assets/img/user-default.png' ?>"
         class="profile-img m-auto mb-3">
 
     <h5><?= $user['full_name'] ?></h5>

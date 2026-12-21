@@ -5,6 +5,7 @@ require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 /* =========================
    GET USER
@@ -51,16 +52,13 @@ exit;
 
     // PROFILE IMAGE
     if (!empty($_FILES['profile_image']['name'])) {
-        $dir = "../../uploads/admin/";
-        if (!is_dir($dir)) mkdir($dir, 0777, true);
-
-        $ext = pathinfo($_FILES['profile_image']['name'], PATHINFO_EXTENSION);
-        $filename = "stateadmin_" . time() . "." . $ext;
-
-        move_uploaded_file($_FILES['profile_image']['tmp_name'], $dir . $filename);
-
-        $db->prepare("UPDATE users SET profile_image=? WHERE id=?")
-            ->execute(["/uploads/admin/" . $filename, $userId]);
+        try {
+            $path = upload_image($_FILES['profile_image'], 'admin', 'stateadmin');
+            $db->prepare("UPDATE users SET profile_image=? WHERE id=?")
+                ->execute(["/" . $path, $userId]);
+        } catch (UploadException $e) {
+            error_log('[stateadmin settings] ' . $e->getMessage());
+        }
     }
 
     // PASSWORD CHANGE

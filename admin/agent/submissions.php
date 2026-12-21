@@ -2,6 +2,7 @@
 require_once "../../config/auth.php";
 requireRole(ROLE_AGENT);
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 $agentId = (int) ($_SESSION['user_id'] ?? 0);
 $stateId = (int) ($_SESSION['state_id'] ?? 0);
@@ -11,10 +12,6 @@ if (!$agentId || !$stateId) {
     exit("Unauthorized");
 }
 
-function esc($v)
-{
-    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-}
 
 /* =====================================================
 | HANDLE NEW SUBMISSION
@@ -80,16 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_service'])) {
     }
 
     /* IMAGE UPLOAD */
-    if (!empty($_FILES['images']['name'][0])) {
-        foreach ($_FILES['images']['tmp_name'] as $key => $tmp) {
-            $fileName = time() . '_' . $key . '_' . $_FILES['images']['name'][$key];
-            $path = "../../uploads/services/" . $fileName;
-            move_uploaded_file($tmp, $path);
-
-            $db->prepare("INSERT INTO service_images(service_id,image_path)
-                          VALUES (?,?)")
-                ->execute([$serviceId, "/uploads/services/" . $fileName]);
-        }
+    $uploadErrors = [];
+    foreach (upload_images($_FILES['images'] ?? null, 'services', 'service', $uploadErrors) as $path) {
+        $db->prepare("INSERT INTO service_images(service_id,image_path)
+                      VALUES (?,?)")
+            ->execute([$serviceId, "/" . $path]);
     }
 
     $success = "Service submitted successfully.";

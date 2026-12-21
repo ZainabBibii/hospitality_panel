@@ -15,8 +15,33 @@ if (!$stateId)
 ========================= */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     try {
+        $action = (string) ($_POST['action'] ?? '');
 
-        switch ($_POST['action']) {
+        // Actions on one booking or business must stay inside this state.
+        if (in_array($action, ['payment_details', 'escalate_payment', 'record_payment'], true)) {
+            $own = $db->prepare("
+                SELECT COUNT(*) FROM bookings b
+                JOIN services s ON s.id = b.service_id
+                WHERE b.id = ? AND s.state_id = ?
+            ");
+            $own->execute([(int) ($_POST['id'] ?? 0), $stateId]);
+            if (!$own->fetchColumn()) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Booking not found in your state.']);
+                exit;
+            }
+        }
+        if ($action === 'send_reminder') {
+            $own = $db->prepare("SELECT COUNT(*) FROM services WHERE id = ? AND state_id = ?");
+            $own->execute([(int) ($_POST['service_id'] ?? 0), $stateId]);
+            if (!$own->fetchColumn()) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Business not found in your state.']);
+                exit;
+            }
+        }
+
+        switch ($action) {
 
             /* =========================
                PAYMENT STATS
@@ -389,7 +414,7 @@ b.created_at,
         payment_gateway = ?,
         payment_status = 'paid',
         reference = ?,
-        created_at = NOW()
+        paid_at = NOW()
     WHERE id = ?
 ");
 

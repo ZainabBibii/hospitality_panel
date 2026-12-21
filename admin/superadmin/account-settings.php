@@ -3,6 +3,7 @@ $page_title = "Business Settings";
 require_once "../../config/auth.php";
 requireRole(ROLE_SUPERADMIN);
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 /* ==========================
    HELPER FUNCTIONS
@@ -120,21 +121,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     /* ==========================
        BRANDING FILES
     ========================== */
-    $systemDir = "../../uploads/system/";
-    if (!is_dir($systemDir))
-        mkdir($systemDir, 0777, true);
-
     foreach (['logo' => 'logo_path', 'favicon' => 'favicon_path'] as $input => $key) {
-        if (!empty($_FILES[$input]['name'])) {
-            $ext = pathinfo($_FILES[$input]['name'], PATHINFO_EXTENSION);
-            $filename = $key . "." . $ext;
-            move_uploaded_file($_FILES[$input]['tmp_name'], $systemDir . $filename);
+        if (upload_was_sent($_FILES[$input] ?? null)) {
+            try {
+                $stored = upload_image($_FILES[$input], 'system', $key, UPLOAD_DEFAULT_MAX_BYTES, $input === 'favicon' ? UPLOAD_ICON_TYPES : []);
+            } catch (UploadException $e) {
+                error_log('[superadmin settings] ' . $input . ': ' . $e->getMessage());
+                continue;
+            }
 
             $db->prepare("
                 INSERT INTO app_settings (setting_key, setting_value)
                 VALUES (?, ?)
                 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
-            ")->execute([$key, "/uploads/system/" . $filename]);
+            ")->execute([$key, "/" . $stored]);
         }
     }
 
@@ -184,27 +184,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ========================== */
     if (!empty($_FILES['admin_image']['name'])) {
 
-        $adminDir = "../../uploads/admin/";
-        if (!is_dir($adminDir))
-            mkdir($adminDir, 0777, true);
+        $adminImage = null;
+        try {
+            $adminImage = upload_image($_FILES['admin_image'], 'admin', 'admin');
+        } catch (UploadException $e) {
+            error_log('[superadmin settings] admin image: ' . $e->getMessage());
+        }
 
-        $ext = strtolower(pathinfo($_FILES['admin_image']['name'], PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-
-        if (in_array($ext, $allowed)) {
-            $filename = "admin_" . time() . "." . $ext;
-
-            move_uploaded_file(
-                $_FILES['admin_image']['tmp_name'],
-                $adminDir . $filename
-            );
+        if ($adminImage) {
 
             $db->prepare("
                 UPDATE users
                 SET profile_image = ?
                 WHERE role = 1
                 LIMIT 1
-            ")->execute(["/uploads/admin/" . $filename]);
+            ")->execute(["/" . $adminImage]);
         }
     }
 

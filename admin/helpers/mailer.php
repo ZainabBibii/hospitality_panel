@@ -3,49 +3,14 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once __DIR__ . '/../../vendor/PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/../../vendor/PHPMailer/src/SMTP.php';
-require_once __DIR__ . '/../../vendor/PHPMailer/src/Exception.php';
+require_once __DIR__ . '/../../config/mail_transport.php';
 
 
 /* =====================================
    CREATE MAILER INSTANCE
 ===================================== */
 
-function createMailer()
-{
-    global $db;
-
-    $smtp = $db->query("SELECT * FROM notification_settings LIMIT 1")
-        ->fetch(PDO::FETCH_ASSOC);
-
-    if (!$smtp || !$smtp['email_enabled']) {
-        throw new Exception("SMTP is disabled");
-    }
-
-    $mail = new PHPMailer(true);
-
-    $mail->isSMTP();
-    $mail->Host = $smtp['email_host'];
-    $mail->SMTPAuth = true;
-    $mail->Username = $smtp['email_user'];
-    $mail->Password = $smtp['email_pass'];
-    $mail->Port = $smtp['email_port'];
-
-    if ($smtp['encryption'] === 'ssl') {
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-    } elseif ($smtp['encryption'] === 'tls') {
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    }
-
-    $mail->Timeout = $smtp['timeout'] ?? 30;
-
-    $mail->setFrom($smtp['from_email'], $smtp['from_name']);
-
-    $mail->isHTML(true);
-
-    return $mail;
-}
+// createMailer() lives in config/mail_transport.php
 
 /* =====================================
    GET EMAIL TEMPLATE

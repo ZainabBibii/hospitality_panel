@@ -3,6 +3,7 @@ $page_title = "My Profile";
 require_once "../../config/auth.php";
 requireRole(ROLE_OWNER);
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 $ownerId = $_SESSION['user_id'];
 
@@ -32,30 +33,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     /* ===== PROFILE IMAGE UPLOAD ===== */
     if (!empty($_FILES['profile_image']['name'])) {
 
-        $folder = "../../uploads/profile/";
-        if (!is_dir($folder))
-            mkdir($folder, 0777, true);
-
-        $filename = "profile_" . time() . "_" . basename($_FILES['profile_image']['name']);
-        $path = $folder . $filename;
-
-        if (move_uploaded_file($_FILES['profile_image']['tmp_name'], $path)) {
+        try {
+            $path = upload_image($_FILES['profile_image'], 'profile', 'profile');
             $db->prepare("UPDATE users SET profile_image=? WHERE id=?")
-                ->execute(["/uploads/profile/" . $filename, $ownerId]);
+                ->execute(["/" . $path, $ownerId]);
+        } catch (UploadException $e) {
+            error_log('[owner profile] ' . $e->getMessage());
         }
     }
 
     /* ===== COMPANY LOGO UPDATE (PRIMARY SERVICE) ===== */
     if (!empty($_FILES['company_logo']['name'])) {
 
-        $folder = "../../uploads/logos/";
-        if (!is_dir($folder))
-            mkdir($folder, 0777, true);
+        $path = null;
+        try {
+            $path = upload_image($_FILES['company_logo'], 'logos', 'logo');
+        } catch (UploadException $e) {
+            error_log('[owner profile] logo: ' . $e->getMessage());
+        }
 
-        $filename = "logo_" . time() . "_" . basename($_FILES['company_logo']['name']);
-        $path = $folder . $filename;
-
-        if (move_uploaded_file($_FILES['company_logo']['tmp_name'], $path)) {
+        if ($path) {
 
             $db->prepare("
                 UPDATE services
@@ -63,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 WHERE owner_id=?
                 ORDER BY created_at ASC
                 LIMIT 1
-            ")->execute(["/uploads/logos/" . $filename, $ownerId]);
+            ")->execute(["/" . $path, $ownerId]);
         }
     }
 
@@ -276,7 +273,7 @@ include "../../includes/businessowner-sidebar.php";
             <div class="card shadow-sm border-0">
                 <div class="card-body text-center">
 
-                    <img id="profilePreview" src="<?= $owner['profile_image'] ?? '/uploads/default.png' ?>"
+                    <img id="profilePreview" src="<?= $owner['profile_image'] ?? '/assets/img/user-default.png' ?>"
                         class="rounded-circle shadow mb-3 m-auto" style="width:140px;height:140px;object-fit:cover;">
 
                     <h5><?= htmlspecialchars($owner['full_name']) ?></h5>

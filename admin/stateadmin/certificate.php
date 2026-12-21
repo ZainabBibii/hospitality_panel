@@ -4,6 +4,7 @@ $page_title = "Certificate Generator";
 require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../config/uploads.php";
 
 
 ini_set('display_errors', 1);
@@ -46,17 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'save_template
 
         if (!empty($_FILES['bg_image']['name'])) {
 
-            $uploadDir = __DIR__ . "/../../uploads/certificates/";
-
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
-            }
-
-            $fileName = "bg_" . time() . "_" . basename($_FILES['bg_image']['name']);
-            $targetPath = $uploadDir . $fileName;
-
-            if (move_uploaded_file($_FILES['bg_image']['tmp_name'], $targetPath)) {
-                $bgImagePath = "/uploads/certificates/" . $fileName;
+            try {
+                $bgImagePath = "/" . upload_image($_FILES['bg_image'], 'certificates', 'bg');
+            } catch (UploadException $e) {
+                error_log('[certificate template] ' . $e->getMessage());
             }
         }
 

@@ -17,7 +17,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     header('Content-Type: application/json');
 
     try {
-        switch ($_POST['action']) {
+        $action = (string) ($_POST['action'] ?? '');
+
+        // Every action except "add" works on an existing owner: it must be a
+        // business owner (role 4) who belongs to THIS state. Without this
+        // check any user id – even the Super Admin – could be edited,
+        // deleted or have its password reset.
+        if ($action !== 'add_owner') {
+            $targetId = (int) ($_POST['owner_id'] ?? 0);
+            $check = $db->prepare("
+                SELECT COUNT(*) FROM users u
+                WHERE u.id = ? AND u.role = 4
+                  AND (u.state_id = ? OR EXISTS (
+                        SELECT 1 FROM services s WHERE s.owner_id = u.id AND s.state_id = ?))
+            ");
+            $check->execute([$targetId, $stateId, $stateId]);
+            if (!$targetId || !$check->fetchColumn()) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Business owner not found in your state.']);
+                exit;
+            }
+            $_POST['owner_id'] = $targetId;
+        }
+
+        switch ($action) {
 
             case 'add_owner':
                 $username = strtolower(substr($_POST['firstName'], 0, 3)) . rand(100, 999);
@@ -97,13 +120,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 $db->prepare("
                     UPDATE services SET
                     business_name=?, category_id=?, lga_id=?, address=?
-                    WHERE owner_id=?
+                    WHERE owner_id=? AND state_id=?
                 ")->execute([
                             $_POST['businessName'],
                             $_POST['businessType'],
                             $_POST['lga'],
                             $_POST['address'],
-                            $_POST['owner_id']
+                            $_POST['owner_id'],
+                            $stateId
                         ]);
 
                 echo json_encode(['success' => true]);
@@ -407,10 +431,6 @@ $owners = $db->query("
     ORDER BY u.created_at DESC
 ")->fetchAll(PDO::FETCH_ASSOC);
 
-function esc($str)
-{
-    return htmlspecialchars((string) ($str ?? ''), ENT_QUOTES, 'UTF-8');
-}
 
 /* ============================
 | STATS EXTRA INFO (DB-BASED)

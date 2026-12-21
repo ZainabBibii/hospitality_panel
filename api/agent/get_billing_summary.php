@@ -1,6 +1,7 @@
 <?php
 require_once "../../config/db.php";
 require_once "../helpers/response.php";
+require_once "../helpers/agent_auth.php";
 
 header("Content-Type: application/json");
 
@@ -12,6 +13,10 @@ if ($service_id <= 0) {
     jsonResponse(false, "Valid service ID required");
     exit;
 }
+
+// Only the agent who registered this business may see / create its invoice.
+$agent = requireAgentToken($db, $data['token'] ?? null);
+requireAgentService($db, $agent, $service_id);
 
 /* ===============================
    FETCH SERVICE DATA

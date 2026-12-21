@@ -11,33 +11,6 @@ require_once "../../config/db.php";
 require_once "../helpers/response.php";
 require_once "../helpers/mailer.php";
 
-/* =========================================================
-   SAFE JSON RESPONSE
-========================================================= */
-
-function safeResponse($status, $message, $data = null, $errorCode = null, $httpCode = 200)
-{
-    if (ob_get_length()) {
-        ob_clean();
-    }
-
-    http_response_code($httpCode);
-
-    $payload = [
-        "status" => $status,
-        "message" => $message,
-        "data" => $data
-    ];
-
-    if ($errorCode !== null) {
-        $payload["error_code"] = $errorCode;
-    }
-
-    echo json_encode($payload);
-
-    exit;
-}
-
 /**
  * Sends the JSON response to the app immediately and keeps the script running
  * for slow follow-up work (e-mail). Prevents app time-outs that previously caused

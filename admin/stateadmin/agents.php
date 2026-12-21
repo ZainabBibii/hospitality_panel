@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_agent'])) {
                 phone = :phone,
                 lga_id = :lga_id,
                 status = :status
-            WHERE id = :id AND state_id = :state_id
+            WHERE id = :id AND role = 3 AND state_id = :state_id
         ");
 
         $stmt->execute([
@@ -103,8 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_agent'])) {
 
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-            $db->prepare("UPDATE users SET password = ? WHERE id = ?")
-               ->execute([$hashedPassword, $agentId]);
+            $db->prepare("UPDATE users SET password = ? WHERE id = ? AND role = 3 AND state_id = ?")
+               ->execute([$hashedPassword, $agentId, $stateId]);
         }
 
         header("Location: " . $_SERVER['PHP_SELF'] . "?updated=1");
@@ -141,7 +141,7 @@ $email = trim($_POST['email']);
 $phone = trim($_POST['phone']);
 $password = $_POST['password'];
 $lgaId = (int) $_POST['lga_id'];
-$stateId = $_SESSION['state_id']; // ✅ ALWAYS TRUST SESSION
+$stateId = (int) $_SESSION['state_id']; // always from the session
 $role = 3;
 
 
@@ -234,7 +234,7 @@ $lgaFilter = $_GET['lga'] ?? '';
 
 $where = [];
 $where[] = "u.role = 3";
-$where[] = "u.state_id = {$stateId}";
+$where[] = "u.state_id = " . (int) $stateId;
 
 /* Search filter */
 if ($search !== '') {
@@ -278,46 +278,46 @@ $totalPages = (int) ceil($totalRows / $perPage);
 |  STATS
 ========================= */
 
-$totalAgents = (int) $db->query("
+$totalAgents = (int) db_value($db, "
     SELECT COUNT(*) 
     FROM users 
-    WHERE role = 3 AND state_id = {$stateId}
-")->fetchColumn();
+    WHERE role = 3 AND state_id = ?
+", [$stateId]);
 
-$activeAgents = (int) $db->query("
+$activeAgents = (int) db_value($db, "
     SELECT COUNT(*) 
     FROM users 
-    WHERE role = 3 AND state_id = {$stateId} AND status = 1
-")->fetchColumn();
+    WHERE role = 3 AND state_id = ? AND status = 1
+", [$stateId]);
 
-$totalBusinesses = (int) $db->query("
+$totalBusinesses = (int) db_value($db, "
     SELECT COUNT(*) 
     FROM services 
-    WHERE agent_id IS NOT NULL AND state_id = {$stateId}
-")->fetchColumn();
+    WHERE agent_id IS NOT NULL AND state_id = ?
+", [$stateId]);
 
-$averageRating = (float) $db->query("
+$averageRating = (float) db_value($db, "
     SELECT IFNULL(AVG(rating),0)
     FROM services
-    WHERE agent_id IS NOT NULL AND state_id = {$stateId}
-")->fetchColumn();
+    WHERE agent_id IS NOT NULL AND state_id = ?
+", [$stateId]);
 
-$totalReviews = (int) $db->query("
+$totalReviews = (int) db_value($db, "
     SELECT COUNT(rating)
     FROM services
-    WHERE rating IS NOT NULL AND state_id = {$stateId}
-")->fetchColumn();
+    WHERE rating IS NOT NULL AND state_id = ?
+", [$stateId]);
 
 /* =========================
 |  LGAs (FILTER + MODAL)
 ========================= */
 
-$lgas = $db->query("
+$lgas = db_rows($db, "
     SELECT id, name
     FROM lgas
-    WHERE state_id = {$stateId} AND status = 1
+    WHERE state_id = ? AND status = 1
     ORDER BY name
-")->fetchAll(PDO::FETCH_ASSOC);
+", [$stateId]);
 
 /* =========================
 |  AGENTS LIST
