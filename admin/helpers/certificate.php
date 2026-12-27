@@ -51,13 +51,29 @@ function certificate_load_service(PDO $db, int $serviceId): ?array
  * A certificate exists once the business is approved and its registration is paid.
  * Returns [bool $eligible, string $reason].
  */
+/** Payment values that mean the registration fee has been paid. */
+const CERTIFICATE_PAID_STATUSES = ['paid', 'completed', 'complete', 'success', 'successful', 'confirmed'];
+
+function certificate_is_paid($paymentStatus): bool
+{
+    return in_array(strtolower(trim((string) $paymentStatus)), CERTIFICATE_PAID_STATUSES, true);
+}
+
+/** SQL condition for "approved and paid" (same rule as certificate_eligibility). */
+function certificate_ready_sql(string $alias = 's'): string
+{
+    $statuses = "'" . implode("','", PUBLIC_SERVICE_STATUSES) . "'";
+    $paid = "'" . implode("','", CERTIFICATE_PAID_STATUSES) . "'";
+    return "(LOWER(TRIM({$alias}.status)) IN ($statuses) AND LOWER(TRIM(COALESCE({$alias}.payment_status, ''))) IN ($paid))";
+}
+
 function certificate_eligibility(array $service): array
 {
-    if (!in_array($service['status'] ?? '', PUBLIC_SERVICE_STATUSES, true)) {
+    if (!in_array(strtolower(trim((string) ($service['status'] ?? ''))), PUBLIC_SERVICE_STATUSES, true)) {
         return [false, 'The certificate is issued after the business has been approved.'];
     }
-    if (($service['payment_status'] ?? '') !== 'paid') {
-        return [false, 'The certificate is issued after the registration fee has been paid.'];
+    if (!certificate_is_paid($service['payment_status'] ?? '')) {
+        return [false, 'Approved – the certificate will be available once the registration fee payment is confirmed by the State Administrator.'];
     }
     return [true, ''];
 }

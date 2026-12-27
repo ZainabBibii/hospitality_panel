@@ -342,7 +342,8 @@ $totalVisits = (int) $stmt->fetchColumn();
                                             <td><?= htmlspecialchars(trim(($cs['lga_name'] ?? '') . ', ' . ($cs['state_name'] ?? ''), ', ')) ?></td>
                                             <td>
                                                 <span class="badge bg-<?= in_array($cs['status'], ['approved', 'onboarded'], true) ? 'success' : 'warning' ?>"><?= htmlspecialchars(ucfirst($cs['status'])) ?></span>
-                                                <span class="badge bg-<?= $cs['payment_status'] === 'paid' ? 'success' : 'secondary' ?>">Payment: <?= htmlspecialchars(ucfirst((string) $cs['payment_status'])) ?></span>
+                                                <?php $csPaid = certificate_is_paid($cs['payment_status']); ?>
+                                                <span class="badge bg-<?= $csPaid ? 'success' : 'secondary' ?>">Payment: <?= $csPaid ? 'Paid' : htmlspecialchars(ucfirst(trim((string) $cs['payment_status'])) ?: 'Not paid') ?></span>
                                             </td>
                                             <td class="text-end">
                                                 <?php if ($csOk): ?>

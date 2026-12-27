@@ -549,7 +549,7 @@ include "../../includes/businessowner-sidebar.php";
                             <td>
 
                                 <span class="badge
-                        <?= $s['payment_status'] == 'paid'
+                        <?= certificate_is_paid($s['payment_status'])
                             ? 'bg-success'
                             : (
                                 $s['payment_status'] == 'overdue'
@@ -557,7 +557,7 @@ include "../../includes/businessowner-sidebar.php";
                                 : 'bg-warning'
                             ) ?>">
 
-                                    <?= ucfirst($s['payment_status']) ?>
+                                    <?= certificate_is_paid($s['payment_status']) ? 'Paid' : htmlspecialchars(ucfirst(trim((string) $s['payment_status'])) ?: 'Not paid') ?>
 
                                 </span>
 

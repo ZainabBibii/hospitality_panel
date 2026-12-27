@@ -458,8 +458,10 @@ function renderStars($rating)
                             default => 'badge-rejected'
                         };
 
-                        /* Payment status (example logic) */
-                        $paymentStatus = $sv['payment_status'] ?? 'paid';
+                        /* Payment status (empty = nothing recorded yet) */
+                        $paymentStatus = certificate_is_paid($sv['payment_status'] ?? '')
+                            ? 'paid'
+                            : (strtolower(trim((string) ($sv['payment_status'] ?? ''))) ?: 'not paid');
                         $paymentBadge = match ($paymentStatus) {
                             'paid' => 'badge-paid',
                             'pending' => 'badge-pending',
@@ -540,6 +542,17 @@ function renderStars($rating)
                                     <a href="/admin/facility-profile.php?id=<?= (int) $sv['id'] ?>" class="action-btn text-info" title="Full facility profile">
                                         <i class="bi bi-file-earmark-person"></i>
                                     </a>
+
+                                    <?php if (!certificate_is_paid($sv['payment_status'] ?? '')): ?>
+                                        <form method="post" action="service-actions.php" class="d-inline"
+                                            onsubmit="return confirm('Mark the registration fee for this business as paid? Its certificate becomes available once it is approved.')">
+                                            <input type="hidden" name="action" value="mark_paid">
+                                            <input type="hidden" name="service_id" value="<?= (int) $sv['id'] ?>">
+                                            <button type="submit" class="action-btn text-success border-0 bg-transparent" title="Mark registration fee as paid">
+                                                <i class="bi bi-cash-coin"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
 
                                     <?php [$certOk] = certificate_eligibility($sv); ?>
                                     <?php if ($certOk): ?>

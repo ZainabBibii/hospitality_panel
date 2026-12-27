@@ -8,6 +8,22 @@ header('Content-Type: application/json');
 
 $action = $_POST['action'] ?? '';
 
+/* Registration fee received outside the app (bank transfer, cash, …) */
+if ($action === 'mark_paid') {
+    $serviceId = (int) ($_POST['service_id'] ?? 0);
+    if ($serviceId > 0) {
+        $db->prepare("UPDATE services SET payment_status = 'paid', next_payment_date = NULL WHERE id = ?")
+            ->execute([$serviceId]);
+    }
+    $back = $_SERVER['HTTP_REFERER'] ?? 'all-services.php';
+    if (!str_contains($back, '/admin/superadmin/')) {
+        $back = 'all-services.php';
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    header('Location: ' . $back);
+    exit;
+}
+
 if($action==='set_status'){
 
     $serviceId = (int)($_POST['service_id'] ?? 0);

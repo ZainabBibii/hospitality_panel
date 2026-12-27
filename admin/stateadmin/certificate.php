@@ -140,7 +140,7 @@ $content = $template['content'] ?? 'This certifies that <b>{{BUSINESS_NAME}}</b>
 // anything else can only get a provisional "NOT APPROVED" certificate)
 // =========================
 
-$certReadySql = "(s.status IN ('" . implode("','", PUBLIC_SERVICE_STATUSES) . "') AND s.payment_status = 'paid')";
+$certReadySql = certificate_ready_sql('s');
 $certWhere = ["s.state_id = :state_id"];
 $certParams = ['state_id' => (int) $stateId];
 
