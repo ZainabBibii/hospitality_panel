@@ -43,9 +43,9 @@ $totalHotels = $stmt->fetchColumn();
    ⭐ AVERAGE RATING
 ========================= */
 $stmt = $db->prepare("
-    SELECT ROUND(AVG(sr.rating),1) as avg_rating
+    -- Average star rating of this agent's rated businesses
+    SELECT ROUND(AVG(NULLIF(s.rating, 0)), 1) AS avg_rating
     FROM services s
-    LEFT JOIN service_reviews sr ON s.id = sr.service_id
     WHERE s.agent_id = ?
 ");
 $stmt->execute([$agentId]);

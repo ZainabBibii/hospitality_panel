@@ -9,7 +9,7 @@
  * partially applied upgrade simply completes on the next request.
  */
 
-const DISNAIJA_SCHEMA_VERSION = 7;
+const DISNAIJA_SCHEMA_VERSION = 8;
 
 /* =====================================================
    APP SETTINGS HELPERS
@@ -229,6 +229,21 @@ function ensureSchema(PDO $db): void
                     $update->execute([$subject, $content, $row['id']]);
                 }
             }
+        }
+
+        /* ---------- v8: "Forgot password" codes ---------- */
+        if ($current < 8) {
+            $db->exec("
+                CREATE TABLE IF NOT EXISTS password_resets (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NOT NULL,
+                    code_hash VARCHAR(255) NOT NULL,
+                    attempts TINYINT NOT NULL DEFAULT 0,
+                    expires_at DATETIME NOT NULL,
+                    created_at DATETIME NOT NULL,
+                    KEY idx_user (user_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            ");
         }
 
         app_setting_set($db, 'schema_version', DISNAIJA_SCHEMA_VERSION);
