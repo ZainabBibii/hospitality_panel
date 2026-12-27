@@ -138,7 +138,7 @@ if ($rating === false || $rating === null) {
 $star = round($rating);
 
 $stmt = $db->prepare("
-    SELECT price, description
+    SELECT COALESCE(NULLIF(price, 0), fee_amount, 0) AS price, description
     FROM standard_rate_chart
     WHERE star_category = ?
 ");

@@ -361,7 +361,7 @@ if (isset($_POST['submit_questionnaire'])) {
         ? (int) max(0, min(5, round(($totalScore / $maxScore) * 5)))
         : 0;
 
-    $fee = $db->prepare("SELECT price FROM standard_rate_chart WHERE star_category=?");
+    $fee = $db->prepare("SELECT COALESCE(NULLIF(price, 0), fee_amount, 0) AS price FROM standard_rate_chart WHERE star_category=?");
     $fee->execute([$rating]);
     $feeAmount = $fee->fetchColumn();
 
