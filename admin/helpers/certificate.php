@@ -91,7 +91,8 @@ function certificate_number(array $service): string
 function certificate_file_name(array $service): string
 {
     $slug = trim(preg_replace('/[^A-Za-z0-9]+/', '-', (string) $service['business_name']), '-');
-    return 'Certificate-' . ($slug !== '' ? $slug : 'Facility') . '-' . (int) $service['id'] . '.pdf';
+    $prefix = certificate_eligibility($service)[0] ? 'Certificate-' : 'Provisional-Certificate-NOT-APPROVED-';
+    return $prefix . ($slug !== '' ? $slug : 'Facility') . '-' . (int) $service['id'] . '.pdf';
 }
 
 /* =====================================================
@@ -123,6 +124,11 @@ function certificate_load_template(PDO $db, int $stateId): ?array
  */
 function certificate_generate(PDO $db, array $service): string
 {
+    // Not yet approved or not paid: still printable by administrators, but
+    // clearly marked as provisional and never recorded as officially issued.
+    [$eligible, $notApprovedReason] = certificate_eligibility($service);
+    $provisional = !$eligible;
+
     $template = certificate_load_template($db, (int) $service['state_id']) ?? [];
 
     $config = json_decode($template['design_config'] ?? '{}', true);
@@ -286,6 +292,26 @@ function certificate_generate(PDO $db, array $service): string
         $pdf->setAlpha(1);
     }
 
+    if ($provisional) {
+        // Large diagonal watermark across the page
+        $pdf->SetFont('helvetica', 'B', 64);
+        $pdf->SetTextColor(220, 38, 38);
+        $pdf->setAlpha(0.18);
+        $pdf->StartTransform();
+        $pdf->Rotate(25, $pageW / 2, $pageH / 2);
+        $pdf->SetXY(0, $pageH / 2 - 15);
+        $pdf->Cell($pageW, 30, 'NOT APPROVED', 0, 1, 'C');
+        $pdf->StopTransform();
+        $pdf->setAlpha(1);
+
+        // Notice band at the bottom
+        $pdf->SetFillColor(254, 226, 226);
+        $pdf->SetTextColor(153, 27, 27);
+        $pdf->SetFont('helvetica', 'B', 10);
+        $pdf->SetXY(10, $pageH - 16);
+        $pdf->MultiCell($pageW - 20, 10, 'PROVISIONAL – NOT A VALID CERTIFICATE. ' . $notApprovedReason, 0, 'C', true, 1, '', '', true, 0, false, true, 10, 'M');
+    }
+
     if (!is_dir(CERTIFICATE_STORAGE_DIR)) {
         mkdir(CERTIFICATE_STORAGE_DIR, 0755, true);
     }
@@ -295,11 +321,11 @@ function certificate_generate(PDO $db, array $service): string
         file_put_contents($guard, "Require all denied\n");
     }
 
-    $path = CERTIFICATE_STORAGE_DIR . 'certificate_' . (int) $service['id'] . '.pdf';
+    $path = CERTIFICATE_STORAGE_DIR . 'certificate_' . (int) $service['id'] . ($provisional ? '_provisional' : '') . '.pdf';
     $pdf->Output($path, 'F');
 
-    // Remember when the certificate was first issued.
-    if (empty($service['certificate_issued_at'])) {
+    // Remember when the certificate was first issued (official ones only).
+    if (!$provisional && empty($service['certificate_issued_at'])) {
         try {
             $db->prepare("UPDATE services SET certificate_issued_at = NOW(), certificate_path = ? WHERE id = ?")
                 ->execute(['uploads/certificates/issued/' . basename($path), (int) $service['id']]);
@@ -382,6 +408,8 @@ function certificate_send(PDO $db, array $service, array $targets = ['owner', 's
     } catch (Throwable $e) {
     }
 
+    [$eligible, $notApprovedReason] = certificate_eligibility($service);
+
     foreach (certificate_recipients($db, $service, $targets, $extraEmails) as $recipient) {
         $variables = [
             'OWNER_NAME' => $service['owner_name'] ?? '',
@@ -405,6 +433,13 @@ function certificate_send(PDO $db, array $service, array $targets = ['owner', 's
                 htmlspecialchars((string) ($service['lga_name'] ?? '')),
                 htmlspecialchars((string) ($service['state_name'] ?? ''))
             );
+        }
+
+        if (!$eligible) {
+            $subject = '[PROVISIONAL – NOT APPROVED] ' . $subject;
+            $body = '<div style="background:#fee2e2;color:#991b1b;padding:12px 14px;border-radius:8px;margin-bottom:16px">'
+                . '<b>Please note:</b> this business has not been approved yet, so the attached certificate is provisional and is <b>not valid</b>. '
+                . htmlspecialchars($notApprovedReason) . '</div>' . $body;
         }
 
         try {

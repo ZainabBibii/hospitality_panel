@@ -136,11 +136,20 @@ $configData = json_decode($template['design_config'] ?? '{}', true);
 $content = $template['content'] ?? 'This certifies that <b>{{BUSINESS_NAME}}</b> is approved.';
 
 // =========================
-// CERTIFICATES READY TO ISSUE (approved + paid, this state)
+// CERTIFICATES (every business in this state; approved + paid = official,
+// anything else can only get a provisional "NOT APPROVED" certificate)
 // =========================
 
-$certWhere = ["s.state_id = :state_id", "s.status IN ('" . implode("','", PUBLIC_SERVICE_STATUSES) . "')", "s.payment_status = 'paid'"];
+$certReadySql = "(s.status IN ('" . implode("','", PUBLIC_SERVICE_STATUSES) . "') AND s.payment_status = 'paid')";
+$certWhere = ["s.state_id = :state_id"];
 $certParams = ['state_id' => (int) $stateId];
+
+$certStatus = in_array($_GET['cstatus'] ?? '', ['ready', 'not_ready'], true) ? $_GET['cstatus'] : 'all';
+if ($certStatus === 'ready') {
+    $certWhere[] = $certReadySql;
+} elseif ($certStatus === 'not_ready') {
+    $certWhere[] = "NOT $certReadySql";
+}
 
 [$certSearchSql, $certSearchParams] = search_sql(['s.business_name', 'u.full_name', 'u.email', 'l.name', 's.invoice_number'], 'cq');
 if ($certSearchSql) {
@@ -160,11 +169,12 @@ $certOrder = sort_order([
     'lga' => 'l.name',
     'category' => 'c.name',
     'number' => 's.invoice_number',
+    'status' => 's.status',
     'approved' => 's.updated_at',
 ], '-approved', 'csort');
 
 [$certRows, $certPager] = paginate_query($db, "
-    SELECT s.id, s.business_name, s.invoice_number, s.updated_at,
+    SELECT s.id, s.business_name, s.invoice_number, s.updated_at, s.status, s.payment_status,
            u.full_name AS owner_name, u.email AS owner_email,
            l.name AS lga_name, c.name AS category_name, st.name AS state_name
     FROM services s
@@ -759,7 +769,7 @@ h6{
 <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
     <div>
         <h5 class="mb-0 fw-bold"><i class="bi bi-award"></i> Issue Certificates</h5>
-        <small class="text-muted">Approved and paid businesses in your state. Download or send each certificate on its own, or tick several and send them together.</small>
+        <small class="text-muted">Every business in your state. Download or send each certificate on its own, or tick several and send them together. Businesses that are not approved and paid get a provisional certificate marked <b class="text-danger">NOT APPROVED</b>.</small>
     </div>
     <button type="button" class="btn btn-success" id="bulkSendBtn" disabled>
         <i class="bi bi-send"></i> Send selected (<span id="bulkCount">0</span>)
@@ -768,11 +778,18 @@ h6{
 <div class="card-body">
 
 <form method="get" action="#issueCertificates" class="row g-2 mb-3">
-    <div class="col-md-6">
+    <div class="col-md-4">
         <input type="search" name="cq" class="form-control" placeholder="Search business, owner, e-mail, LGA or certificate number"
                value="<?= htmlspecialchars(search_term('cq')) ?>">
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
+        <select name="cstatus" class="form-select">
+            <option value="all" <?= $certStatus === 'all' ? 'selected' : '' ?>>All businesses</option>
+            <option value="ready" <?= $certStatus === 'ready' ? 'selected' : '' ?>>Approved &amp; paid (official)</option>
+            <option value="not_ready" <?= $certStatus === 'not_ready' ? 'selected' : '' ?>>Not approved / not paid (provisional)</option>
+        </select>
+    </div>
+    <div class="col-md-3">
         <select name="clga" class="form-select">
             <option value="">All LGAs</option>
             <?php foreach ($certLgas as $lga): ?>
@@ -797,19 +814,24 @@ h6{
             <th data-sort-key="lga">LGA</th>
             <th data-sort-key="category">Category</th>
             <th data-sort-key="number">Certificate No.</th>
+            <th data-sort-key="status">Status</th>
             <th class="text-end">Actions</th>
         </tr>
     </thead>
     <tbody>
     <?php if (!$certRows): ?>
-        <tr><td colspan="7" class="text-center text-muted py-4">
-            <?= search_term('cq') !== '' || $certLga ? 'No certificates match your search.' : 'No certificates are ready yet. A certificate becomes available once a business is approved and its registration fee is paid.' ?>
+        <tr><td colspan="8" class="text-center text-muted py-4">
+            <?= search_term('cq') !== '' || $certLga || $certStatus !== 'all' ? 'No businesses match your search.' : 'No businesses are registered in your state yet.' ?>
         </td></tr>
     <?php endif; ?>
-    <?php foreach ($certRows as $row): ?>
-        <tr>
+    <?php foreach ($certRows as $row):
+        [$rowReady, $rowReason] = certificate_eligibility($row);
+        $rowExtra = $rowReady ? '' : '&allow_unapproved=1';
+    ?>
+        <tr class="<?= $rowReady ? '' : 'table-warning' ?>">
             <td><input type="checkbox" class="form-check-input cert-check" value="<?= (int) $row['id'] ?>"
-                       data-name="<?= htmlspecialchars($row['business_name']) ?>"></td>
+                       data-name="<?= htmlspecialchars($row['business_name']) ?>"
+                       data-ready="<?= $rowReady ? '1' : '0' ?>"></td>
             <td class="fw-semibold"><?= htmlspecialchars($row['business_name']) ?></td>
             <td>
                 <?= htmlspecialchars($row['owner_name'] ?: 'Not available') ?>
@@ -818,14 +840,23 @@ h6{
             <td><?= htmlspecialchars($row['lga_name'] ?: 'Not available') ?></td>
             <td><?= htmlspecialchars($row['category_name'] ?: 'Not available') ?></td>
             <td><small><?= htmlspecialchars(certificate_number($row)) ?></small></td>
+            <td>
+                <?php if ($rowReady): ?>
+                    <span class="badge bg-success">Approved</span>
+                <?php else: ?>
+                    <span class="badge bg-danger" title="<?= htmlspecialchars($rowReason) ?>"><i class="bi bi-exclamation-triangle"></i> Not approved</span>
+                    <div class="small text-muted"><?= htmlspecialchars(ucfirst((string) $row['status'])) ?> · <?= htmlspecialchars(ucfirst((string) ($row['payment_status'] ?: 'unpaid'))) ?></div>
+                <?php endif; ?>
+            </td>
             <td class="text-end text-nowrap">
                 <a class="btn btn-sm btn-outline-secondary" target="_blank" title="Preview"
-                   href="/admin/certificate.php?action=download&inline=1&service_id=<?= (int) $row['id'] ?>"><i class="bi bi-eye"></i></a>
-                <a class="btn btn-sm btn-outline-primary" title="Download PDF"
-                   href="/admin/certificate.php?action=download&service_id=<?= (int) $row['id'] ?>"><i class="bi bi-download"></i> Download</a>
+                   href="/admin/certificate.php?action=download&inline=1&service_id=<?= (int) $row['id'] . $rowExtra ?>"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-sm btn-outline-primary <?= $rowReady ? '' : 'cert-provisional-link' ?>" title="Download PDF"
+                   href="/admin/certificate.php?action=download&service_id=<?= (int) $row['id'] . $rowExtra ?>"><i class="bi bi-download"></i> Download</a>
                 <button type="button" class="btn btn-sm btn-success cert-send-btn" title="Send by e-mail"
                         data-id="<?= (int) $row['id'] ?>"
                         data-name="<?= htmlspecialchars($row['business_name']) ?>"
+                        data-ready="<?= $rowReady ? '1' : '0' ?>"
                         data-owner-email="<?= htmlspecialchars((string) $row['owner_email']) ?>"><i class="bi bi-send"></i> Send</button>
             </td>
         </tr>
@@ -849,6 +880,15 @@ h6{
     </div>
     <div class="modal-body">
         <p class="mb-3">Business: <b id="sendCertTitle"></b></p>
+        <div class="alert alert-danger d-none" id="sendCertWarning">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <b>Not approved:</b> <span id="sendCertWarningText"></span>
+            The certificate will be marked <b>PROVISIONAL – NOT APPROVED</b>, and the e-mail will say it is not valid.
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="sendCertAck">
+                <label class="form-check-label" for="sendCertAck">I understand and still want to send it</label>
+            </div>
+        </div>
         <label class="form-label fw-semibold">Send to</label>
         <div class="form-check">
             <input class="form-check-input" type="checkbox" id="sendToOwner" checked>
@@ -880,6 +920,12 @@ h6{
     const checks = () => Array.from(document.querySelectorAll('.cert-check'));
     let queue = [];
 
+    document.querySelectorAll('.cert-provisional-link').forEach(a => a.addEventListener('click', e => {
+        if (!confirm('This business is not approved yet.\n\nThe certificate will be marked "PROVISIONAL – NOT APPROVED" and is not valid. Download it anyway?')) {
+            e.preventDefault();
+        }
+    }));
+
     function updateBulk() {
         const n = checks().filter(c => c.checked).length;
         document.getElementById('bulkCount').textContent = n;
@@ -893,6 +939,12 @@ h6{
 
     function openModal(items, ownerEmail) {
         queue = items;
+        const notReady = items.filter(i => i.ready !== '1');
+        document.getElementById('sendCertWarning').classList.toggle('d-none', notReady.length === 0);
+        document.getElementById('sendCertAck').checked = false;
+        document.getElementById('sendCertWarningText').textContent = items.length === 1
+            ? 'this business has not been approved and paid yet.'
+            : notReady.length + ' of the ' + items.length + ' selected businesses have not been approved and paid yet.';
         document.getElementById('sendCertTitle').textContent =
             items.length === 1 ? items[0].name : items.length + ' businesses';
         document.getElementById('sendOwnerEmail').textContent = items.length === 1
@@ -906,10 +958,10 @@ h6{
     }
 
     document.querySelectorAll('.cert-send-btn').forEach(btn => btn.addEventListener('click', () =>
-        openModal([{id: btn.dataset.id, name: btn.dataset.name}], btn.dataset.ownerEmail)));
+        openModal([{id: btn.dataset.id, name: btn.dataset.name, ready: btn.dataset.ready}], btn.dataset.ownerEmail)));
 
     document.getElementById('bulkSendBtn').addEventListener('click', () =>
-        openModal(checks().filter(c => c.checked).map(c => ({id: c.value, name: c.dataset.name}))));
+        openModal(checks().filter(c => c.checked).map(c => ({id: c.value, name: c.dataset.name, ready: c.dataset.ready}))));
 
     document.getElementById('sendCertConfirm').addEventListener('click', async () => {
         const owner = document.getElementById('sendToOwner').checked;
@@ -919,6 +971,11 @@ h6{
         const progress = document.getElementById('sendCertProgress');
         if (!owner && !state && !emails) {
             err.textContent = 'Choose at least one recipient or enter an e-mail address.';
+            err.classList.remove('d-none');
+            return;
+        }
+        if (queue.some(i => i.ready !== '1') && !document.getElementById('sendCertAck').checked) {
+            err.textContent = 'Please confirm that you want to send a provisional (not approved) certificate.';
             err.classList.remove('d-none');
             return;
         }
@@ -939,6 +996,7 @@ h6{
             if (owner) body.append('targets[]', 'owner');
             if (state) body.append('targets[]', 'state');
             body.append('emails', emails);
+            if (item.ready !== '1') body.append('allow_unapproved', '1');
             try {
                 const res = await fetch('/admin/certificate.php', {method: 'POST', body, credentials: 'same-origin'});
                 const data = await res.json();

@@ -44,7 +44,10 @@ if (!$service || !certificate_user_can_access($service, $_SESSION)) {
 }
 
 [$eligible, $reason] = certificate_eligibility($service);
-if (!$eligible) {
+$isAdmin = in_array((int) ($_SESSION['role'] ?? 0), [ROLE_SUPERADMIN, ROLE_STATEADMIN], true);
+// Administrators may still download/send a provisional (clearly marked
+// "NOT APPROVED") certificate when they confirm it with allow_unapproved=1.
+if (!$eligible && !($isAdmin && !empty($_REQUEST['allow_unapproved']))) {
     certificate_fail($reason, 409, $isAjax);
 }
 
