@@ -9,12 +9,16 @@ if (
     empty($data['old_password']) ||
     empty($data['new_password'])
 ) {
-    jsonResponse(false, "All fields required");
+    jsonResponse(false, "Enter your current password and a new password.");
 }
 
 $token = $data['token'];
 $oldPassword = $data['old_password'];
 $newPassword = $data['new_password'];
+
+if (strlen((string) $newPassword) < 8) {
+    jsonResponse(false, "Password must be at least 8 characters.");
+}
 
 try {
 
@@ -29,11 +33,11 @@ try {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
-        jsonResponse(false, "Unauthorized");
+        jsonResponse(false, "Your session has expired. Please log in again.");
     }
 
     if (!password_verify($oldPassword, $user['password'])) {
-        jsonResponse(false, "Old password incorrect");
+        jsonResponse(false, "Your current password is not correct.");
     }
 
     $hashed = password_hash($newPassword, PASSWORD_BCRYPT);
@@ -53,5 +57,5 @@ try {
     jsonResponse(true, "Password updated successfully");
 
 } catch (Exception $e) {
-    jsonResponse(false, "Server error");
+    jsonResponse(false, "Something went wrong on our side. Please try again in a few minutes.");
 }

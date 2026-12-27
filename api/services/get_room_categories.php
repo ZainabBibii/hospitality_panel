@@ -23,7 +23,7 @@ if (!is_array($input)) {
 
 $serviceId = (int) ($input['service_id'] ?? 0);
 if ($serviceId <= 0) {
-    jsonResponse(false, "Service ID required", [], 422);
+    jsonResponse(false, "This business could not be identified. Please go back and try again.", [], 422);
 }
 
 // Dates for availability (default: tonight)

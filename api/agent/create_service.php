@@ -180,7 +180,7 @@ $raw = file_get_contents("php://input");
 $data = json_decode($raw, true);
 
 if (!$data || !is_array($data)) {
-    safeResponse(false, "Invalid JSON input");
+    safeResponse(false, "The request could not be processed. Please update the app and try again.");
 }
 
 /* =========================================================
@@ -190,7 +190,7 @@ if (!$data || !is_array($data)) {
 $token = trim($data['token'] ?? '');
 
 if ($token === '') {
-    safeResponse(false, "Token required");
+    safeResponse(false, "Your session has expired. Please log in again.");
 }
 
 try {
@@ -269,7 +269,7 @@ if (
     $phone === '' ||
     $contactName === ''
 ) {
-    safeResponse(false, "Missing required fields", null, "VALIDATION");
+    safeResponse(false, "Please fill in all required fields.", null, "VALIDATION");
 }
 
 /* =========================================================

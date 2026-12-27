@@ -27,22 +27,22 @@ try {
 
     // ❌ User not found
     if (!$user) {
-        jsonResponse(false, "Invalid credentials");
+        jsonResponse(false, "Incorrect e-mail/username or password.");
     }
 
     // ❌ Wrong password
     if (!password_verify($password, $user['password'])) {
-        jsonResponse(false, "Invalid credentials");
+        jsonResponse(false, "Incorrect e-mail/username or password.");
     }
 
     // 🔐 Check email verification
     if ((int)$user['status'] === 0) {
-        jsonResponse(false, "Please verify your email first.");
+        jsonResponse(false, "Please verify your e-mail address first. Check your inbox for the verification link.");
     }
 
     // 🚫 Suspended or blocked account
     if ((int)$user['status'] !== 1) {
-        jsonResponse(false, "Account suspended. Contact support.");
+        jsonResponse(false, "Your account is suspended. Please contact support.");
     }
 
     // 🔑 Generate API token
@@ -73,5 +73,5 @@ try {
     ]);
 
 } catch (Exception $e) {
-    jsonResponse(false, "Server error");
+    jsonResponse(false, "Something went wrong on our side. Please try again in a few minutes.");
 }

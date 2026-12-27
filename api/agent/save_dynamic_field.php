@@ -40,7 +40,7 @@ if (
 
     safeResponse(
         false,
-        "Invalid JSON input",
+        "The request could not be processed. Please update the app and try again.",
         [
             "json_error" => json_last_error_msg()
         ],
@@ -136,7 +136,7 @@ try {
 
         safeResponse(
             false,
-            "Service not found",
+            "This business could not be found. It may have been removed.",
             null,
             404
         );
@@ -145,7 +145,7 @@ try {
 } catch (PDOException $e) {
 
     error_log('[save_dynamic_field] ' . $e->getMessage());
-        safeResponse(false, "Failed to validate service", null, 500);
+        safeResponse(false, "This business could not be checked right now. Please try again.", null, 500);
 }
 
 /* =========================================================
@@ -394,5 +394,5 @@ try {
     }
 
     error_log('[save_dynamic_field] ' . $e->getMessage());
-        safeResponse(false, "Failed to save dynamic field", null, 500);
+        safeResponse(false, "This detail could not be saved. It will be retried automatically.", null, 500);
 }

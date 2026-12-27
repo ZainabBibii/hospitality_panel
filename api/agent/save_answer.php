@@ -22,7 +22,7 @@ $serviceId = (int) ($data['service_id'] ?? 0);
 $questionId = (int) ($data['question_id'] ?? 0);
 
 if ($serviceId <= 0 || $questionId <= 0) {
-    echo json_encode(["status" => false, "message" => "Missing required fields", "error_code" => "VALIDATION"]);
+    echo json_encode(["status" => false, "message" => "Please fill in all required fields.", "error_code" => "VALIDATION"]);
     exit;
 }
 

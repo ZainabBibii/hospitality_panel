@@ -14,7 +14,7 @@ header("Content-Type: application/json");
 $session_id = $_GET['session_id'] ?? null;
 
 if (!$session_id) {
-    jsonResponse(false, "Session ID missing");
+    jsonResponse(false, "The payment could not be confirmed. Please try again.");
 }
 
 // ===============================
@@ -30,7 +30,7 @@ $stmt->execute();
 $config = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$config) {
-    jsonResponse(false, "Stripe gateway not active");
+    jsonResponse(false, "This payment method is not available right now. Please choose another one.");
 }
 
 $secretKey = $config['secret_key'];
@@ -58,9 +58,9 @@ try {
         ]);
 
     } else {
-        jsonResponse(false, "Payment not completed");
+        jsonResponse(false, "The payment was not completed. No money was taken.");
     }
 
 } catch (Exception $e) {
-    jsonResponse(false, "Stripe error", $e->getMessage());
+    jsonResponse(false, "The card payment could not be started. Please try another payment method.", $e->getMessage());
 }

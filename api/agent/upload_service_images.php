@@ -85,7 +85,7 @@ try {
 
         jsonResponse(
             false,
-            "Service not found",
+            "This business could not be found. It may have been removed.",
             null
         );
 

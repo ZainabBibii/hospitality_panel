@@ -46,7 +46,7 @@ $service = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$service) {
     echo json_encode([
         "status" => false,
-        "message" => "Service not found",
+        "message" => "This business could not be found. It may have been removed.",
         "error_code" => "SERVICE_NOT_FOUND"
     ]);
     exit;
@@ -148,7 +148,7 @@ $rateChart = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$rateChart) {
     echo json_encode([
         "status" => false,
-        "message" => "Rate chart not found"
+        "message" => "The fee for this rating has not been set up yet. Please contact your administrator."
     ]);
     exit;
 }

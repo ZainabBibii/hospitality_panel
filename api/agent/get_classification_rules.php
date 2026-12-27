@@ -5,7 +5,7 @@ require_once "../helpers/response.php";
 $serviceId = $_GET['service_id'] ?? null;
 
 if (!$serviceId) {
-    jsonResponse(false, "Service ID required");
+    jsonResponse(false, "This business could not be identified. Please go back and try again.");
     exit;
 }
 
@@ -15,7 +15,7 @@ $stmt->execute([$serviceId]);
 $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$service) {
-    jsonResponse(false, "Service not found");
+    jsonResponse(false, "This business could not be found. It may have been removed.");
     exit;
 }
 

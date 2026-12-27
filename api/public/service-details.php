@@ -12,7 +12,7 @@ require_once "../../config/booking.php";
 require_once "../helpers/response.php";
 
 if (!isset($_GET['id']) || !ctype_digit((string) $_GET['id'])) {
-    jsonResponse(false, "Valid service ID required", [], 422);
+    jsonResponse(false, "This business could not be identified. Please go back and try again.", [], 422);
 }
 
 $serviceId = (int) $_GET['id'];
@@ -52,7 +52,7 @@ try {
     $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$service) {
-        jsonResponse(false, "Service not found or unavailable", [], 404);
+        jsonResponse(false, "This business is not available right now.", [], 404);
     }
 
     // Approval and payment state, only for the agent who registered it.
@@ -158,5 +158,5 @@ try {
     ]);
 } catch (Throwable $e) {
     error_log('[public/service-details] ' . $e->getMessage());
-    jsonResponse(false, "Something went wrong", [], 500);
+    jsonResponse(false, "Something went wrong on our side. Please try again in a few minutes.", [], 500);
 }

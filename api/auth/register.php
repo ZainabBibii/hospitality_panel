@@ -17,12 +17,19 @@ try {
         empty($data['email']) ||
         empty($data['password'])
     ) {
-        jsonResponse(false, "All fields required");
+        jsonResponse(false, "Please fill in your name, e-mail address and password.");
     }
 
     $fullName = trim($data['full_name']);
     $email = trim($data['email']);
     $password = trim($data['password']);
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        jsonResponse(false, "Enter a valid e-mail address.");
+    }
+    if (strlen($password) < 8) {
+        jsonResponse(false, "Password must be at least 8 characters.");
+    }
 
     $username = strtolower(preg_replace('/\s+/', '', $fullName));
     $username .= "_" . rand(100, 999);
@@ -31,7 +38,7 @@ try {
     $check->execute([$email]);
 
     if ($check->fetch()) {
-        jsonResponse(false, "Email already registered");
+        jsonResponse(false, "An account with this e-mail address already exists. Log in instead, or use another e-mail.");
     }
 
     $hashedPassword = password_hash($password, PASSWORD_BCRYPT);

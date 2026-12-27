@@ -20,7 +20,7 @@ require_once "../helpers/response.php";
 
 $data = json_decode(file_get_contents("php://input"), true);
 if (!is_array($data)) {
-    jsonResponse(false, "Invalid request");
+    jsonResponse(false, "The request could not be processed. Please update the app and try again.");
 }
 
 if (empty($data['service_id']) || empty($data['room_category_id'])) {

@@ -53,7 +53,7 @@ function requireAgentService(PDO $db, array $agent, int $serviceId): array
     $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$service) {
-        agentAuthFail("Service not found", "SERVICE_NOT_FOUND", 404);
+        agentAuthFail("This business could not be found. It may have been removed.", "SERVICE_NOT_FOUND", 404);
     }
     if ((int) $service['agent_id'] !== (int) $agent['id']) {
         agentAuthFail("This service was registered by another agent.", "FORBIDDEN", 403);

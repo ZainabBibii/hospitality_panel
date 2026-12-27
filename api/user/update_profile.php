@@ -5,7 +5,7 @@ require_once "../helpers/response.php";
 $data = json_decode(file_get_contents("php://input"), true);
 
 if (empty($data['token'])) {
-    jsonResponse(false, "Token required");
+    jsonResponse(false, "Your session has expired. Please log in again.");
     exit;
 }
 
@@ -31,7 +31,7 @@ try {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
-        jsonResponse(false, "Unauthorized");
+        jsonResponse(false, "Your session has expired. Please log in again.");
         exit;
     }
 
@@ -134,5 +134,5 @@ try {
 
 } catch (Throwable $e) {
     error_log('[update_profile] ' . $e->getMessage());
-    jsonResponse(false, "Server error", null, 500);
+    jsonResponse(false, "Something went wrong on our side. Please try again in a few minutes.", null, 500);
 }

@@ -10,7 +10,7 @@ $data = json_decode(file_get_contents("php://input"), true);
 $service_id = isset($data['service_id']) ? (int)$data['service_id'] : 0;
 
 if ($service_id <= 0) {
-    jsonResponse(false, "Valid service ID required");
+    jsonResponse(false, "This business could not be identified. Please go back and try again.");
     exit;
 }
 
@@ -44,12 +44,12 @@ $stmt->execute([$service_id]);
 $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$service) {
-    jsonResponse(false, "Service not found");
+    jsonResponse(false, "This business could not be found. It may have been removed.");
     exit;
 }
 
 if (!$service['rating']) {
-    jsonResponse(false, "Rating not available yet");
+    jsonResponse(false, "The bill will be ready once the rating questions have been submitted.");
     exit;
 }
 
@@ -70,7 +70,7 @@ $stmt->execute([$star]);
 $chart = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$chart) {
-    jsonResponse(false, "Rate chart not found");
+    jsonResponse(false, "The fee for this rating has not been set up yet. Please contact your administrator.");
     exit;
 }
 

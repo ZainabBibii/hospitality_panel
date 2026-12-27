@@ -16,7 +16,7 @@ $stmt->execute(['email' => $email]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$user || !password_verify($password, $user['password'])) {
-    jsonResponse(false, "Invalid credentials", null, 401);
+    jsonResponse(false, "Incorrect e-mail/username or password.", null, 401);
 }
 
 if ($user['status'] == 0) {

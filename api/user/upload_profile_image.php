@@ -4,7 +4,7 @@ require_once "../helpers/response.php";
 require_once "../../config/uploads.php";
 
 if (empty($_POST['token']) || empty($_FILES['image'])) {
-    jsonResponse(false, "Token and image required");
+    jsonResponse(false, "Please choose an image to upload.");
 }
 
 $token = $_POST['token'];
@@ -22,7 +22,7 @@ try {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
-        jsonResponse(false, "Unauthorized");
+        jsonResponse(false, "Your session has expired. Please log in again.");
     }
 
     $userId = $user['id'];
@@ -52,5 +52,5 @@ try {
 
 } catch (Throwable $e) {
     error_log('[upload_profile_image] ' . $e->getMessage());
-    jsonResponse(false, "Server error", null, 500);
+    jsonResponse(false, "Something went wrong on our side. Please try again in a few minutes.", null, 500);
 }

@@ -5,7 +5,7 @@ require_once __DIR__ . "/../helpers/response.php";
 $headers = getallheaders();
 
 if (!isset($headers['Authorization'])) {
-    jsonResponse(false, "Unauthorized", null, 401);
+    jsonResponse(false, "Your session has expired. Please log in again.", null, 401);
 }
 
 $token = trim(str_replace("Bearer", "", $headers['Authorization']));
@@ -15,7 +15,7 @@ $stmt->execute(['token' => $token]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$user) {
-    jsonResponse(false, "Invalid or expired token", null, 401);
+    jsonResponse(false, "Your session has expired. Please log in again.", null, 401);
 }
 
 // Make user available globally

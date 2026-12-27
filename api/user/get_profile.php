@@ -5,7 +5,7 @@ require_once "../helpers/response.php";
 $data = json_decode(file_get_contents("php://input"), true);
 
 if (empty($data['token'])) {
-    jsonResponse(false, "Token required");
+    jsonResponse(false, "Your session has expired. Please log in again.");
     exit;
 }
 
@@ -35,7 +35,7 @@ $stmt->execute(['token' => $token]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$user) {
-    jsonResponse(false, "Unauthorized");
+    jsonResponse(false, "Your session has expired. Please log in again.");
     exit;
 }
 

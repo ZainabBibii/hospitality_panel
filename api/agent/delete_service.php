@@ -25,7 +25,7 @@ $token = trim((string) ($data["token"] ?? ($_POST["token"] ?? "")));
 $serviceId = (int) ($data["service_id"] ?? ($_POST["service_id"] ?? 0));
 
 if ($token === "" || $serviceId <= 0) {
-    deleteServiceResponse(false, "Token and service ID are required", 422);
+    deleteServiceResponse(false, "This business could not be identified. Please log in again and try again.", 422);
 }
 
 try {
@@ -38,7 +38,7 @@ try {
     $agent = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$agent || (int) $agent["role"] !== 3) {
-        deleteServiceResponse(false, "Unauthorized", 401);
+        deleteServiceResponse(false, "Your session has expired. Please log in again.", 401);
     }
 
     $stmt = $db->prepare("SELECT id, agent_id, owner_id, status, payment_status FROM services WHERE id = ? LIMIT 1");

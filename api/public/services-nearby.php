@@ -20,7 +20,7 @@ $lat = filter_var($_GET['lat'] ?? null, FILTER_VALIDATE_FLOAT);
 $lng = filter_var($_GET['lng'] ?? null, FILTER_VALIDATE_FLOAT);
 
 if ($lat === false || $lng === false || $lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) {
-    jsonResponse(false, "Latitude and Longitude required", [], 422);
+    jsonResponse(false, "Turn on location to see places near you.", [], 422);
 }
 
 $radiusKm = (float) ($_GET['radius_km'] ?? 500);

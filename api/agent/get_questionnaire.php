@@ -55,7 +55,7 @@ if ($service_id) {
     if (!$service) {
         echo json_encode([
             "status" => false,
-            "message" => "Service not found"
+            "message" => "This business could not be found. It may have been removed."
         ]);
         exit;
     }
