@@ -9,7 +9,7 @@
  * partially applied upgrade simply completes on the next request.
  */
 
-const DISNAIJA_SCHEMA_VERSION = 4;
+const DISNAIJA_SCHEMA_VERSION = 5;
 
 /* =====================================================
    APP SETTINGS HELPERS
@@ -178,6 +178,11 @@ function ensureSchema(PDO $db): void
         /* ---------- v4: manual payment reference used by State Admin "record payment" ---------- */
         if ($current < 4) {
             schema_add_column($db, 'bookings', 'reference', "VARCHAR(191) NULL");
+        }
+
+        /* ---------- v5: multi-choice / facility questionnaire answers ---------- */
+        if ($current < 5) {
+            schema_add_column($db, 'rating_questionnaire_answers', 'selected_option_ids', "TEXT NULL");
         }
 
         app_setting_set($db, 'schema_version', DISNAIJA_SCHEMA_VERSION);

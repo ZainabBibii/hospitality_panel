@@ -318,10 +318,22 @@ function certificate_generate(PDO $db, array $service): string
 /**
  * Who receives the certificate.
  * $targets: 'owner' (Facility Operator / Business Owner) and/or 'state' (State Administrators).
+ * $extraEmails: any other addresses typed in by the administrator.
  */
-function certificate_recipients(PDO $db, array $service, array $targets = ['owner', 'state']): array
+function certificate_recipients(PDO $db, array $service, array $targets = ['owner', 'state'], array $extraEmails = []): array
 {
     $recipients = [];
+
+    foreach ($extraEmails as $email) {
+        $email = trim((string) $email);
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $recipients[strtolower($email)] = [
+                'email' => $email,
+                'name' => $email,
+                'type' => 'Other recipient',
+            ];
+        }
+    }
 
     if (in_array('owner', $targets, true) && filter_var($service['owner_email'] ?? '', FILTER_VALIDATE_EMAIL)) {
         $recipients[strtolower($service['owner_email'])] = [
@@ -356,7 +368,7 @@ function certificate_recipients(PDO $db, array $service, array $targets = ['owne
  * Uses the "certificate / Business Certificate" e-mail template when present,
  * otherwise a built-in message.
  */
-function certificate_send(PDO $db, array $service, array $targets = ['owner', 'state']): array
+function certificate_send(PDO $db, array $service, array $targets = ['owner', 'state'], array $extraEmails = []): array
 {
     $file = certificate_generate($db, $service);
     $attachmentName = certificate_file_name($service);
@@ -370,7 +382,7 @@ function certificate_send(PDO $db, array $service, array $targets = ['owner', 's
     } catch (Throwable $e) {
     }
 
-    foreach (certificate_recipients($db, $service, $targets) as $recipient) {
+    foreach (certificate_recipients($db, $service, $targets, $extraEmails) as $recipient) {
         $variables = [
             'OWNER_NAME' => $service['owner_name'] ?? '',
             'RECIPIENT_NAME' => $recipient['name'],

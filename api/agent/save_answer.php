@@ -2,7 +2,9 @@
 /**
  * Agent – save (or update) one questionnaire answer.
  *
- * POST JSON: token, service_id, question_id, selected_option_id, answer_text, score
+ * POST JSON: token, service_id, question_id, and one of:
+ *   selected_option_id (single choice), selected_option_ids (multi choice / facility),
+ *   answer_text (text). score is optional – the server scores choice answers itself.
  * Idempotent: re-sending the same answer simply updates it.
  */
 
@@ -30,20 +32,73 @@ $selectedOptionId = isset($data['selected_option_id']) && is_numeric($data['sele
 $answerText = isset($data['answer_text']) ? (string) $data['answer_text'] : null;
 $score = is_numeric($data['score'] ?? null) ? (float) $data['score'] : 0;
 
+// Multi choice / facility: keep every ticked option, not just one.
+$multiIds = null;
+if (isset($data['selected_option_ids']) && is_array($data['selected_option_ids'])) {
+    $multiIds = array_values(array_unique(array_filter(
+        array_map('intval', $data['selected_option_ids']),
+        fn($id) => $id > 0
+    )));
+}
+
 try {
+    $typeStmt = $db->prepare("SELECT question_type FROM rating_questionnaire_questions WHERE id = ? LIMIT 1");
+    $typeStmt->execute([$questionId]);
+    $questionType = (string) $typeStmt->fetchColumn();
+
+    if ($multiIds !== null) {
+        $score = questionnaire_multi_score($db, $questionId, $questionType, $multiIds);
+        $selectedOptionId = $multiIds[0] ?? null;
+    } elseif ($selectedOptionId !== null && $questionType !== 'facility') {
+        // Trust the option's own score over what the phone sent.
+        $optStmt = $db->prepare("SELECT score FROM rating_questionnaire_options WHERE id = ? AND question_id = ? LIMIT 1");
+        $optStmt->execute([$selectedOptionId, $questionId]);
+        $optScore = $optStmt->fetchColumn();
+        if ($optScore !== false && is_numeric($optScore)) {
+            $score = (float) $optScore;
+        }
+    }
+
     $db->prepare("
         INSERT INTO rating_questionnaire_answers
-            (service_id, question_id, selected_option_id, answer_text, score)
-        VALUES (?, ?, ?, ?, ?)
+            (service_id, question_id, selected_option_id, selected_option_ids, answer_text, score)
+        VALUES (?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE
             selected_option_id = VALUES(selected_option_id),
+            selected_option_ids = VALUES(selected_option_ids),
             answer_text = VALUES(answer_text),
             score = VALUES(score)
-    ")->execute([$serviceId, $questionId, $selectedOptionId, $answerText, $score]);
+    ")->execute([
+        $serviceId,
+        $questionId,
+        $selectedOptionId,
+        $multiIds !== null ? json_encode($multiIds) : null,
+        $answerText,
+        $score,
+    ]);
 
     echo json_encode(["status" => true, "message" => "Answer saved successfully"]);
 } catch (Throwable $e) {
     error_log('[save_answer] ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(["status" => false, "message" => "Could not save the answer. It will be retried.", "error_code" => "SERVER_ERROR"]);
+}
+
+/**
+ * Score for a multi-choice / facility answer: the scores of the ticked options
+ * added up, capped at 5 (the top star category). The app uses the same rule offline.
+ */
+function questionnaire_multi_score(PDO $db, int $questionId, string $type, array $ids): float
+{
+    if (!$ids) {
+        return 0;
+    }
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    if ($type === 'facility') {
+        $stmt = $db->prepare("SELECT COALESCE(SUM(score_if_available), 0) FROM rating_questionnaire_facility_map WHERE question_id = ? AND facility_id IN ($in)");
+    } else {
+        $stmt = $db->prepare("SELECT COALESCE(SUM(score), 0) FROM rating_questionnaire_options WHERE question_id = ? AND id IN ($in)");
+    }
+    $stmt->execute(array_merge([$questionId], $ids));
+    return min(5.0, (float) $stmt->fetchColumn());
 }

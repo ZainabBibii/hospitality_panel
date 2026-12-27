@@ -1,7 +1,7 @@
 <?php
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 
 require_once "../../config/db.php";
 
@@ -173,9 +173,7 @@ foreach ($sections as $section) {
         if ($service_id) {
 
             $ansStmt = $db->prepare("
-                SELECT
-                    selected_option_id,
-                    answer_text
+                SELECT *
                 FROM rating_questionnaire_answers
                 WHERE service_id = ?
                 AND question_id = ?
@@ -190,7 +188,19 @@ foreach ($sections as $section) {
             $answer = $ansStmt->fetch(PDO::FETCH_ASSOC);
 
             if ($answer) {
-                $q['saved_answer'] = $answer;
+                $saved = [
+                    'selected_option_id' => $answer['selected_option_id'] !== null ? (int) $answer['selected_option_id'] : null,
+                    'answer_text' => $answer['answer_text'],
+                ];
+                if (in_array($q['question_type'], ['facility', 'multi_choice'], true)) {
+                    // Every ticked option (older answers only stored one).
+                    $ids = json_decode((string) ($answer['selected_option_ids'] ?? ''), true);
+                    if (!is_array($ids)) {
+                        $ids = $answer['selected_option_id'] !== null ? [(int) $answer['selected_option_id']] : [];
+                    }
+                    $saved['selected_option_ids'] = array_values(array_map('intval', $ids));
+                }
+                $q['saved_answer'] = $saved;
             }
         }
     }

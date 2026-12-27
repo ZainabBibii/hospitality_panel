@@ -3,7 +3,7 @@
  * Certificate actions for Super Admin, State Admin and Business Owner.
  *
  *   GET  /admin/certificate.php?action=download&service_id=ID[&inline=1]
- *   POST /admin/certificate.php  action=send  service_id=ID  targets[]=owner|state
+ *   POST /admin/certificate.php  action=send  service_id=ID  targets[]=owner|state  [emails=a@b.com, c@d.com]
  *
  * Access: Super Admin → any facility, State Admin → facilities in their state,
  * Business Owner → own facilities (download only).
@@ -73,12 +73,19 @@ try {
                 certificate_fail('Only administrators can send certificates.', 403, true);
             }
 
-            $targets = array_values(array_intersect((array) ($_POST['targets'] ?? ['owner', 'state']), ['owner', 'state']));
-            if (!$targets) {
-                certificate_fail('Choose at least one recipient group.', 422, true);
+            $extraEmails = array_values(array_filter(array_map('trim', preg_split('/[\s,;]+/', (string) ($_POST['emails'] ?? '')))));
+            $invalid = array_values(array_filter($extraEmails, fn($e) => !filter_var($e, FILTER_VALIDATE_EMAIL)));
+            if ($invalid) {
+                certificate_fail('Please check these e-mail addresses: ' . implode(', ', $invalid) . '.', 422, true);
             }
 
-            $result = certificate_send($db, $service, $targets);
+            $defaultTargets = $extraEmails ? [] : ['owner', 'state'];
+            $targets = array_values(array_intersect((array) ($_POST['targets'] ?? $defaultTargets), ['owner', 'state']));
+            if (!$targets && !$extraEmails) {
+                certificate_fail('Choose at least one recipient.', 422, true);
+            }
+
+            $result = certificate_send($db, $service, $targets, $extraEmails);
 
             header('Content-Type: application/json');
 

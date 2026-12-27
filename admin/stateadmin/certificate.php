@@ -5,9 +5,10 @@ require_once "../../config/auth.php";
 requireRole(ROLE_STATEADMIN);
 require_once "../../config/db.php";
 require_once __DIR__ . "/../../config/uploads.php";
+require_once __DIR__ . "/../helpers/certificate.php";
 
 
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
 $stateId = $_SESSION['state_id'] ?? null;
@@ -133,6 +134,55 @@ $template = $stmt->fetch(PDO::FETCH_ASSOC);
 $configData = json_decode($template['design_config'] ?? '{}', true);
 
 $content = $template['content'] ?? 'This certifies that <b>{{BUSINESS_NAME}}</b> is approved.';
+
+// =========================
+// CERTIFICATES READY TO ISSUE (approved + paid, this state)
+// =========================
+
+$certWhere = ["s.state_id = :state_id", "s.status IN ('" . implode("','", PUBLIC_SERVICE_STATUSES) . "')", "s.payment_status = 'paid'"];
+$certParams = ['state_id' => (int) $stateId];
+
+[$certSearchSql, $certSearchParams] = search_sql(['s.business_name', 'u.full_name', 'u.email', 'l.name', 's.invoice_number'], 'cq');
+if ($certSearchSql) {
+    $certWhere[] = $certSearchSql;
+    $certParams += $certSearchParams;
+}
+
+$certLga = (int) ($_GET['clga'] ?? 0);
+if ($certLga > 0) {
+    $certWhere[] = 's.lga_id = :clga';
+    $certParams['clga'] = $certLga;
+}
+
+$certOrder = sort_order([
+    'business' => 's.business_name',
+    'owner' => 'u.full_name',
+    'lga' => 'l.name',
+    'category' => 'c.name',
+    'number' => 's.invoice_number',
+    'approved' => 's.updated_at',
+], '-approved', 'csort');
+
+[$certRows, $certPager] = paginate_query($db, "
+    SELECT s.id, s.business_name, s.invoice_number, s.updated_at,
+           u.full_name AS owner_name, u.email AS owner_email,
+           l.name AS lga_name, c.name AS category_name, st.name AS state_name
+    FROM services s
+    LEFT JOIN users u ON u.id = s.owner_id
+    LEFT JOIN lgas l ON l.id = s.lga_id
+    LEFT JOIN states st ON st.id = s.state_id
+    LEFT JOIN service_categories c ON c.id = s.category_id
+    WHERE " . implode(' AND ', $certWhere) . "
+    ORDER BY $certOrder
+", $certParams, 10, 'cpage');
+
+$certLgas = $db->prepare("SELECT id, name FROM lgas WHERE state_id = ? ORDER BY name");
+$certLgas->execute([(int) $stateId]);
+$certLgas = $certLgas->fetchAll(PDO::FETCH_ASSOC);
+
+$stateAdminEmails = $db->prepare("SELECT email FROM users WHERE role = ? AND state_id = ? AND status = 1 AND email IS NOT NULL AND email <> ''");
+$stateAdminEmails->execute([ROLE_STATEADMIN, (int) $stateId]);
+$stateAdminEmails = $stateAdminEmails->fetchAll(PDO::FETCH_COLUMN);
 $adminText = $template['admin_text'] ?? '';
 
 include "../../includes/header.php";
@@ -700,6 +750,212 @@ h6{
 
 </div>
 </div>
+
+<!-- =========================================================
+     ISSUE CERTIFICATES: download or send each one separately
+========================================================= -->
+<div class="container-fluid mt-4" id="issueCertificates">
+<div class="card shadow-sm border-0">
+<div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+    <div>
+        <h5 class="mb-0 fw-bold"><i class="bi bi-award"></i> Issue Certificates</h5>
+        <small class="text-muted">Approved and paid businesses in your state. Download or send each certificate on its own, or tick several and send them together.</small>
+    </div>
+    <button type="button" class="btn btn-success" id="bulkSendBtn" disabled>
+        <i class="bi bi-send"></i> Send selected (<span id="bulkCount">0</span>)
+    </button>
+</div>
+<div class="card-body">
+
+<form method="get" action="#issueCertificates" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="search" name="cq" class="form-control" placeholder="Search business, owner, e-mail, LGA or certificate number"
+               value="<?= htmlspecialchars(search_term('cq')) ?>">
+    </div>
+    <div class="col-md-4">
+        <select name="clga" class="form-select">
+            <option value="">All LGAs</option>
+            <?php foreach ($certLgas as $lga): ?>
+                <option value="<?= (int) $lga['id'] ?>" <?= $certLga === (int) $lga['id'] ? 'selected' : '' ?>><?= htmlspecialchars($lga['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <?php if (!empty($_GET['csort'])): ?><input type="hidden" name="csort" value="<?= htmlspecialchars((string) $_GET['csort']) ?>"><?php endif; ?>
+        <button class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Filter</button>
+        <a href="?#issueCertificates" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-hover align-middle" data-sort-param="csort" data-page-param="cpage" data-sort-default="-approved">
+    <thead class="table-light">
+        <tr>
+            <th style="width:36px"><input type="checkbox" class="form-check-input" id="certSelectAll" title="Select all on this page"></th>
+            <th data-sort-key="business">Business</th>
+            <th data-sort-key="owner">Facility Operator</th>
+            <th data-sort-key="lga">LGA</th>
+            <th data-sort-key="category">Category</th>
+            <th data-sort-key="number">Certificate No.</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    <?php if (!$certRows): ?>
+        <tr><td colspan="7" class="text-center text-muted py-4">
+            <?= search_term('cq') !== '' || $certLga ? 'No certificates match your search.' : 'No certificates are ready yet. A certificate becomes available once a business is approved and its registration fee is paid.' ?>
+        </td></tr>
+    <?php endif; ?>
+    <?php foreach ($certRows as $row): ?>
+        <tr>
+            <td><input type="checkbox" class="form-check-input cert-check" value="<?= (int) $row['id'] ?>"
+                       data-name="<?= htmlspecialchars($row['business_name']) ?>"></td>
+            <td class="fw-semibold"><?= htmlspecialchars($row['business_name']) ?></td>
+            <td>
+                <?= htmlspecialchars($row['owner_name'] ?: 'Not available') ?>
+                <div class="small text-muted"><?= htmlspecialchars($row['owner_email'] ?: 'No e-mail on file') ?></div>
+            </td>
+            <td><?= htmlspecialchars($row['lga_name'] ?: 'Not available') ?></td>
+            <td><?= htmlspecialchars($row['category_name'] ?: 'Not available') ?></td>
+            <td><small><?= htmlspecialchars(certificate_number($row)) ?></small></td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" target="_blank" title="Preview"
+                   href="/admin/certificate.php?action=download&inline=1&service_id=<?= (int) $row['id'] ?>"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-sm btn-outline-primary" title="Download PDF"
+                   href="/admin/certificate.php?action=download&service_id=<?= (int) $row['id'] ?>"><i class="bi bi-download"></i> Download</a>
+                <button type="button" class="btn btn-sm btn-success cert-send-btn" title="Send by e-mail"
+                        data-id="<?= (int) $row['id'] ?>"
+                        data-name="<?= htmlspecialchars($row['business_name']) ?>"
+                        data-owner-email="<?= htmlspecialchars((string) $row['owner_email']) ?>"><i class="bi bi-send"></i> Send</button>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
+<?= pagination_links($certPager, 'issueCertificates') ?>
+
+</div>
+</div>
+</div>
+
+<!-- SEND CERTIFICATE MODAL -->
+<div class="modal fade" id="sendCertModal" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-send"></i> Send certificate</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+        <p class="mb-3">Business: <b id="sendCertTitle"></b></p>
+        <label class="form-label fw-semibold">Send to</label>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="sendToOwner" checked>
+            <label class="form-check-label" for="sendToOwner">Facility Operator <small class="text-muted" id="sendOwnerEmail"></small></label>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="sendToState" checked>
+            <label class="form-check-label" for="sendToState">State Administrators
+                <small class="text-muted">(<?= htmlspecialchars($stateAdminEmails ? implode(', ', $stateAdminEmails) : 'no e-mail on file') ?>)</small></label>
+        </div>
+        <label class="form-label fw-semibold" for="sendExtraEmails">Other e-mail addresses <small class="text-muted fw-normal">(optional, separate with commas)</small></label>
+        <input type="text" class="form-control" id="sendExtraEmails" placeholder="name@example.com, other@example.com">
+        <div class="small text-danger mt-2 d-none" id="sendCertError"></div>
+        <div class="small mt-3 d-none" id="sendCertProgress"></div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-success" id="sendCertConfirm"><i class="bi bi-send"></i> Send</button>
+    </div>
+</div>
+</div>
+</div>
+
+<script>
+(function () {
+    const modalEl = document.getElementById('sendCertModal');
+    const modal = new bootstrap.Modal(modalEl);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const checks = () => Array.from(document.querySelectorAll('.cert-check'));
+    let queue = [];
+
+    function updateBulk() {
+        const n = checks().filter(c => c.checked).length;
+        document.getElementById('bulkCount').textContent = n;
+        document.getElementById('bulkSendBtn').disabled = n === 0;
+    }
+    document.getElementById('certSelectAll')?.addEventListener('change', e => {
+        checks().forEach(c => c.checked = e.target.checked);
+        updateBulk();
+    });
+    checks().forEach(c => c.addEventListener('change', updateBulk));
+
+    function openModal(items, ownerEmail) {
+        queue = items;
+        document.getElementById('sendCertTitle').textContent =
+            items.length === 1 ? items[0].name : items.length + ' businesses';
+        document.getElementById('sendOwnerEmail').textContent = items.length === 1
+            ? '(' + (ownerEmail || 'no e-mail on file') + ')'
+            : '(each business owner)';
+        document.getElementById('sendExtraEmails').value = '';
+        document.getElementById('sendCertError').classList.add('d-none');
+        document.getElementById('sendCertProgress').classList.add('d-none');
+        document.getElementById('sendCertConfirm').disabled = false;
+        modal.show();
+    }
+
+    document.querySelectorAll('.cert-send-btn').forEach(btn => btn.addEventListener('click', () =>
+        openModal([{id: btn.dataset.id, name: btn.dataset.name}], btn.dataset.ownerEmail)));
+
+    document.getElementById('bulkSendBtn').addEventListener('click', () =>
+        openModal(checks().filter(c => c.checked).map(c => ({id: c.value, name: c.dataset.name}))));
+
+    document.getElementById('sendCertConfirm').addEventListener('click', async () => {
+        const owner = document.getElementById('sendToOwner').checked;
+        const state = document.getElementById('sendToState').checked;
+        const emails = document.getElementById('sendExtraEmails').value.trim();
+        const err = document.getElementById('sendCertError');
+        const progress = document.getElementById('sendCertProgress');
+        if (!owner && !state && !emails) {
+            err.textContent = 'Choose at least one recipient or enter an e-mail address.';
+            err.classList.remove('d-none');
+            return;
+        }
+        err.classList.add('d-none');
+        const confirmBtn = document.getElementById('sendCertConfirm');
+        confirmBtn.disabled = true;
+        progress.classList.remove('d-none');
+        progress.innerHTML = '';
+
+        let ok = 0;
+        for (const item of queue) {
+            const line = document.createElement('div');
+            line.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ' + esc(item.name) + '…';
+            progress.appendChild(line);
+            const body = new FormData();
+            body.append('action', 'send');
+            body.append('service_id', item.id);
+            if (owner) body.append('targets[]', 'owner');
+            if (state) body.append('targets[]', 'state');
+            body.append('emails', emails);
+            try {
+                const res = await fetch('/admin/certificate.php', {method: 'POST', body, credentials: 'same-origin'});
+                const data = await res.json();
+                if (data.success) ok++;
+                line.innerHTML = (data.success ? '<i class="bi bi-check-circle text-success"></i> ' : '<i class="bi bi-x-circle text-danger"></i> ')
+                    + '<b>' + esc(item.name) + ':</b> ' + esc(data.message || (data.success ? 'Sent' : 'Not sent'));
+            } catch (e) {
+                line.innerHTML = '<i class="bi bi-x-circle text-danger"></i> <b>' + esc(item.name) + ':</b> Could not reach the server. Please try again.';
+            }
+        }
+        confirmBtn.disabled = false;
+        if (typeof showToast === 'function') {
+            showToast(ok === queue.length ? 'Certificate(s) sent' : ok + ' of ' + queue.length + ' sent', ok === queue.length);
+        }
+    });
+})();
+</script>
 
 <div class="position-fixed top-0 end-0 p-3"
      style="z-index:9999">

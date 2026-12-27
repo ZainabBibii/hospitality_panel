@@ -82,7 +82,8 @@ if (empty($service['owner_email']) && empty($service['agent_email'])) {
 // ===============================
 $stmt = $db->prepare("
     SELECT COUNT(*) FROM rating_questionnaire_questions
-    WHERE section_id IN (
+    WHERE status = 1
+    AND section_id IN (
         SELECT id FROM rating_questionnaire_sections
         WHERE service_category_id = ?
     )
@@ -94,11 +95,13 @@ $totalQ = $stmt->fetchColumn();
 // 4️⃣ Count Answered Questions
 // ===============================
 $stmt = $db->prepare("
-    SELECT COUNT(DISTINCT question_id)
-    FROM rating_questionnaire_answers
-    WHERE service_id = ?
+    SELECT COUNT(DISTINCT a.question_id)
+    FROM rating_questionnaire_answers a
+    INNER JOIN rating_questionnaire_questions q ON q.id = a.question_id AND q.status = 1
+    INNER JOIN rating_questionnaire_sections s ON s.id = q.section_id AND s.service_category_id = ?
+    WHERE a.service_id = ?
 ");
-$stmt->execute([$service_id]);
+$stmt->execute([$service['category_id'], $service_id]);
 $totalAns = $stmt->fetchColumn();
 
 if ($totalQ != $totalAns) {
