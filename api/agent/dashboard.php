@@ -72,8 +72,28 @@ $stmt = $db->prepare("
         s.rating,
         s.review_count,
         s.category_id,
+        s.address,
+        s.payment_status,
+        s.invoice_number,
+        s.created_at,
+        s.submitted_at,
+        c.name as category_name,
         st.name as state_name,
         lg.name as lga_name,
+        (SELECT COUNT(*) FROM service_images si WHERE si.service_id = s.id) as image_count,
+        (
+            SELECT COUNT(DISTINCT a.question_id)
+            FROM rating_questionnaire_answers a
+            INNER JOIN rating_questionnaire_questions q ON q.id = a.question_id AND q.status = 1
+            INNER JOIN rating_questionnaire_sections sec ON sec.id = q.section_id AND sec.service_category_id = s.category_id
+            WHERE a.service_id = s.id
+        ) as answered_count,
+        (
+            SELECT COUNT(*)
+            FROM rating_questionnaire_questions q
+            INNER JOIN rating_questionnaire_sections sec ON sec.id = q.section_id
+            WHERE q.status = 1 AND sec.service_category_id = s.category_id
+        ) as question_count,
         (
             SELECT image_path 
             FROM service_images 
@@ -84,13 +104,11 @@ $stmt = $db->prepare("
     FROM services s
     LEFT JOIN states st ON s.state_id = st.id
     LEFT JOIN lgas lg ON s.lga_id = lg.id
+    LEFT JOIN service_categories c ON c.id = s.category_id
     WHERE s.agent_id = ?
     ORDER BY s.created_at DESC
-    LIMIT 10
+    LIMIT 200
 ");
-
-$stmt->execute([$agentId]);
-$history = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $stmt->execute([$agentId]);
 $history = $stmt->fetchAll(PDO::FETCH_ASSOC);
