@@ -18,7 +18,18 @@ if (!isset($_GET['id']) || !ctype_digit((string) $_GET['id'])) {
 $serviceId = (int) $_GET['id'];
 $userId = isset($_GET['user_id']) && ctype_digit((string) $_GET['user_id']) ? (int) $_GET['user_id'] : null;
 
+$agent = request_agent($db);
+
 try {
+    // Public businesses for everyone; the registering agent also sees theirs
+    // before approval (preview).
+    $visibility = public_service_condition('s');
+    $visibilityParams = [$serviceId];
+    if ($agent) {
+        $visibility = "(($visibility) OR s.agent_id = ?)";
+        $visibilityParams[] = (int) $agent['id'];
+    }
+
     $stmt = $db->prepare("
         SELECT
             s.*,
@@ -34,21 +45,37 @@ try {
         LEFT JOIN service_categories sc ON s.category_id = sc.id
         LEFT JOIN users u               ON s.owner_id = u.id
         WHERE s.id = ?
-          AND " . public_service_condition('s') . "
+          AND $visibility
         LIMIT 1
     ");
-    $stmt->execute([$serviceId]);
+    $stmt->execute($visibilityParams);
     $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$service) {
         jsonResponse(false, "Service not found or unavailable", [], 404);
     }
 
+    // Approval and payment state, only for the agent who registered it.
+    $agentView = null;
+    if ($agent && (int) $service['agent_id'] === (int) $agent['id']) {
+        $agentView = [
+            'status' => $service['status'],
+            'payment_status' => $service['payment_status'] ?? null,
+            'registration_fee' => isset($service['registration_fee']) ? (float) $service['registration_fee'] : null,
+            'invoice_number' => $service['invoice_number'] ?? null,
+            'is_public' => in_array($service['status'], PUBLIC_SERVICE_STATUSES, true),
+            'submitted_at' => $service['submitted_at'] ?? null,
+        ];
+    }
+
     $service = public_service_row($service);
     $service['owner_image'] = public_asset_url($service['owner_image'] ?? null);
 
-    /* ---------- view tracking (1 per IP per day) ---------- */
+    /* ---------- view tracking (1 per IP per day; not for agent previews) ---------- */
     try {
+        if ($agentView) {
+            throw new PDOException('agent preview');
+        }
         $ip = $_SERVER['REMOTE_ADDR'] ?? '';
         $check = $db->prepare("SELECT id FROM service_views WHERE service_id = ? AND ip_address = ? AND DATE(viewed_at) = CURDATE() LIMIT 1");
         $check->execute([$serviceId, $ip]);
@@ -127,6 +154,7 @@ try {
         "reviews" => $reviews,
         "rooms" => $rooms,
         "total_views" => $totalViews,
+        "agent_view" => $agentView,
     ]);
 } catch (Throwable $e) {
     error_log('[public/service-details] ' . $e->getMessage());

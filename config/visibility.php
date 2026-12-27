@@ -20,6 +20,23 @@ function public_service_condition(string $alias = 's'): string
 }
 
 /** SQL condition for active (bookable) rooms. $alias is the service_room_categories alias. */
+/**
+ * The field agent making this request, when the app sends its login
+ * (X-Agent-Token header, or agent_token in the query / JSON body).
+ * Lets an agent preview a business they registered before it is approved.
+ */
+function request_agent(PDO $db, array $body = []): ?array
+{
+    $token = trim((string) ($_SERVER['HTTP_X_AGENT_TOKEN'] ?? ($_GET['agent_token'] ?? ($body['agent_token'] ?? ''))));
+    if ($token === '') {
+        return null;
+    }
+    $stmt = $db->prepare("SELECT id, role FROM users WHERE api_token = ? AND token_expiry > NOW() AND status = 1 LIMIT 1");
+    $stmt->execute([$token]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    return ($user && (int) $user['role'] === 3) ? $user : null;
+}
+
 function active_room_condition(string $alias = 'r'): string
 {
     return "CAST({$alias}.status AS CHAR) IN ('1', 'active')";

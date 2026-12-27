@@ -1,6 +1,8 @@
 <?php
 /**
  * Agent – delete a business record the agent created that has not been approved/paid.
+ * The business owner's account created with it is deleted too, unless that
+ * owner still has another business.
  *
  * POST JSON: { token, service_id }
  */
@@ -39,7 +41,7 @@ try {
         deleteServiceResponse(false, "Unauthorized", 401);
     }
 
-    $stmt = $db->prepare("SELECT id, agent_id, status, payment_status FROM services WHERE id = ? LIMIT 1");
+    $stmt = $db->prepare("SELECT id, agent_id, owner_id, status, payment_status FROM services WHERE id = ? LIMIT 1");
     $stmt->execute([$serviceId]);
     $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -62,6 +64,9 @@ try {
         "DELETE FROM rating_questionnaire_answers WHERE service_id = ?",
         "DELETE FROM service_dynamic_values WHERE service_id = ?",
         "DELETE FROM service_images WHERE service_id = ?",
+        "DELETE FROM service_facilities WHERE service_id = ?",
+        "DELETE FROM service_room_categories WHERE service_id = ?",
+        "DELETE FROM rating_history_logs WHERE service_id = ?",
     ] as $sql) {
         try {
             $db->prepare($sql)->execute([$serviceId]);
@@ -72,9 +77,29 @@ try {
 
     $db->prepare("DELETE FROM services WHERE id = ? AND agent_id = ?")->execute([$serviceId, $agent["id"]]);
 
+    // The business owner account created for this business.
+    $ownerDeleted = false;
+    $ownerId = (int) ($service["owner_id"] ?? 0);
+    if ($ownerId > 0) {
+        $others = $db->prepare("SELECT COUNT(*) FROM services WHERE owner_id = ?");
+        $others->execute([$ownerId]);
+        if ((int) $others->fetchColumn() === 0) {
+            try {
+                $del = $db->prepare("DELETE FROM users WHERE id = ? AND role = 4");
+                $del->execute([$ownerId]);
+                $ownerDeleted = $del->rowCount() > 0;
+            } catch (PDOException $e) {
+                // Owner still referenced elsewhere (payments, bookings …): keep it.
+                error_log("[delete_service] owner $ownerId kept: " . $e->getMessage());
+            }
+        }
+    }
+
     $db->commit();
 
-    deleteServiceResponse(true, "Service deleted");
+    deleteServiceResponse(true, $ownerDeleted
+        ? "Business and its owner account deleted"
+        : "Business deleted");
 } catch (Throwable $e) {
     if ($db->inTransaction()) {
         $db->rollBack();

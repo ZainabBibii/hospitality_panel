@@ -36,8 +36,15 @@ try {
 }
 
 try {
-    $visible = $db->prepare("SELECT id FROM services s WHERE s.id = ? AND " . public_service_condition('s'));
-    $visible->execute([$serviceId]);
+    $agent = request_agent($db, is_array($input ?? null) ? $input : []);
+    if ($agent) {
+        // The registering agent may preview rooms before approval.
+        $visible = $db->prepare("SELECT id FROM services s WHERE s.id = ? AND ((" . public_service_condition('s') . ") OR s.agent_id = ?)");
+        $visible->execute([$serviceId, (int) $agent['id']]);
+    } else {
+        $visible = $db->prepare("SELECT id FROM services s WHERE s.id = ? AND " . public_service_condition('s'));
+        $visible->execute([$serviceId]);
+    }
     if (!$visible->fetchColumn()) {
         jsonResponse(false, "This business is not available for booking", [], 404);
     }
