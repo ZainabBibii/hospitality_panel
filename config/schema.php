@@ -9,7 +9,7 @@
  * partially applied upgrade simply completes on the next request.
  */
 
-const DISNAIJA_SCHEMA_VERSION = 5;
+const DISNAIJA_SCHEMA_VERSION = 6;
 
 /* =====================================================
    APP SETTINGS HELPERS
@@ -183,6 +183,29 @@ function ensureSchema(PDO $db): void
         /* ---------- v5: multi-choice / facility questionnaire answers ---------- */
         if ($current < 5) {
             schema_add_column($db, 'rating_questionnaire_answers', 'selected_option_ids', "TEXT NULL");
+        }
+
+        /* ---------- v6: one answer per question per business ----------
+           There was no unique key, so "insert or update" added a new row on
+           every save and the oldest row was read back. Keep the newest row
+           of each pair and add the key. */
+        if ($current < 6 && schema_table_exists($db, 'rating_questionnaire_answers')) {
+            $db->exec("
+                DELETE a FROM rating_questionnaire_answers a
+                INNER JOIN rating_questionnaire_answers b
+                    ON b.service_id = a.service_id
+                   AND b.question_id = a.question_id
+                   AND b.id > a.id
+            ");
+            $hasKey = (int) $db->query("
+                SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'rating_questionnaire_answers'
+                  AND INDEX_NAME = 'uniq_service_question'
+            ")->fetchColumn();
+            if (!$hasKey) {
+                $db->exec("ALTER TABLE rating_questionnaire_answers ADD UNIQUE KEY uniq_service_question (service_id, question_id)");
+            }
         }
 
         app_setting_set($db, 'schema_version', DISNAIJA_SCHEMA_VERSION);

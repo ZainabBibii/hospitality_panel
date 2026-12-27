@@ -177,6 +177,7 @@ foreach ($sections as $section) {
                 FROM rating_questionnaire_answers
                 WHERE service_id = ?
                 AND question_id = ?
+                ORDER BY id DESC
                 LIMIT 1
             ");
 

@@ -59,23 +59,31 @@ try {
         }
     }
 
-    $db->prepare("
-        INSERT INTO rating_questionnaire_answers
-            (service_id, question_id, selected_option_id, selected_option_ids, answer_text, score)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE
-            selected_option_id = VALUES(selected_option_id),
-            selected_option_ids = VALUES(selected_option_ids),
-            answer_text = VALUES(answer_text),
-            score = VALUES(score)
-    ")->execute([
-        $serviceId,
-        $questionId,
-        $selectedOptionId,
-        $multiIds !== null ? json_encode($multiIds) : null,
-        $answerText,
-        $score,
-    ]);
+    $multiJson = $multiIds !== null ? json_encode($multiIds) : null;
+
+    // Update the existing answer (works with or without the unique key);
+    // insert only when there is none.
+    $find = $db->prepare("SELECT id FROM rating_questionnaire_answers WHERE service_id = ? AND question_id = ? ORDER BY id DESC LIMIT 1");
+    $find->execute([$serviceId, $questionId]);
+    $answerId = $find->fetchColumn();
+
+    if ($answerId) {
+        $db->prepare("
+            UPDATE rating_questionnaire_answers
+            SET selected_option_id = ?, selected_option_ids = ?, answer_text = ?, score = ?
+            WHERE id = ?
+        ")->execute([$selectedOptionId, $multiJson, $answerText, $score, $answerId]);
+
+        // Remove stray copies left by the old "insert" behaviour.
+        $db->prepare("DELETE FROM rating_questionnaire_answers WHERE service_id = ? AND question_id = ? AND id <> ?")
+            ->execute([$serviceId, $questionId, $answerId]);
+    } else {
+        $db->prepare("
+            INSERT INTO rating_questionnaire_answers
+                (service_id, question_id, selected_option_id, selected_option_ids, answer_text, score)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ")->execute([$serviceId, $questionId, $selectedOptionId, $multiJson, $answerText, $score]);
+    }
 
     echo json_encode(["status" => true, "message" => "Answer saved successfully"]);
 } catch (Throwable $e) {
