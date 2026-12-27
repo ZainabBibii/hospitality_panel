@@ -107,7 +107,6 @@ function sendEmailWithAttachment($db, $category, $title, $toEmail, $variables = 
 
         $mail->clearAddresses();
         $mail->addAddress($toEmail);
-        $mail->addBCC('bzainab501@gmail.com');
 
         $mail->Subject = $subject;
         $mail->Body = $content;
@@ -151,7 +150,6 @@ function sendEmailTemplate($db, $category, $title, $toEmail, $variables = [])
 
         $mail->clearAddresses();
         $mail->addAddress($toEmail);
-        $mail->addBCC('bzainab501@gmail.com');
 
         $mail->Subject = $subject;
         $mail->Body = $content;

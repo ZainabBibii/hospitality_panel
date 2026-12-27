@@ -9,7 +9,7 @@
  * partially applied upgrade simply completes on the next request.
  */
 
-const DISNAIJA_SCHEMA_VERSION = 6;
+const DISNAIJA_SCHEMA_VERSION = 7;
 
 /* =====================================================
    APP SETTINGS HELPERS
@@ -205,6 +205,29 @@ function ensureSchema(PDO $db): void
             ")->fetchColumn();
             if (!$hasKey) {
                 $db->exec("ALTER TABLE rating_questionnaire_answers ADD UNIQUE KEY uniq_service_question (service_id, question_id)");
+            }
+        }
+
+        /* ---------- v7: e-mail templates use the real company details ----------
+           Some saved templates still said "Your Company" or used a
+           sample support address. Only that wording changes; template
+           placeholders such as {{BUSINESS_NAME}} are kept. */
+        if ($current < 7 && schema_table_exists($db, 'notification_templates')) {
+            $site = trim((string) app_setting_get($db, 'site_name', 'DisNaija')) ?: 'DisNaija';
+            $company = $site . ' Hospitality Management';
+            $support = trim((string) app_setting_get($db, 'support_email', '')) ?: 'support@dis-naija.com';
+            $fix = function (string $text) use ($company, $support): string {
+                $text = preg_replace('/[A-Za-z0-9._%+-]+@(your[-_ ]?company|yourdomain|example)(\.[a-z]+)+/i', $support, $text);
+                return preg_replace('/\[\s*company(\s*name)?\s*\]|\byour\s+company(\s+name)?\b|@\s*your\s+company/i', $company, $text);
+            };
+            $rows = $db->query("SELECT id, subject, content FROM notification_templates")->fetchAll(PDO::FETCH_ASSOC);
+            $update = $db->prepare("UPDATE notification_templates SET subject = ?, content = ? WHERE id = ?");
+            foreach ($rows as $row) {
+                $subject = $fix((string) $row['subject']);
+                $content = $fix((string) $row['content']);
+                if ($subject !== (string) $row['subject'] || $content !== (string) $row['content']) {
+                    $update->execute([$subject, $content, $row['id']]);
+                }
             }
         }
 

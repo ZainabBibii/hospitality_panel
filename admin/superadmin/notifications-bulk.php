@@ -30,12 +30,20 @@ $twilio = getApiKey($db, 'twilio');
 /* ======================================================
    SEND EMAIL
 ====================================================== */
+require_once __DIR__ . '/../../config/mail_transport.php';
+
 function sendEmail($to, $subject, $message)
 {
-    $headers = "MIME-Version: 1.0\r\n";
-    $headers .= "Content-type:text/html;charset=UTF-8\r\n";
-    $headers .= "From: System <no-reply@example.com>\r\n";
-    return mail($to, $subject, nl2br($message), $headers);
+    try {
+        $mail = createMailer();
+        $mail->addAddress($to);
+        $mail->Subject = $subject;
+        $mail->Body = $message;
+        return $mail->send();
+    } catch (Throwable $e) {
+        error_log('Bulk email failed: ' . $e->getMessage());
+        return false;
+    }
 }
 
 /* ======================================================
@@ -118,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sent = false;
 
             if ($channel === 'email') {
-                $sent = sendEmail($u['email'], "Notification", $finalMessage);
+                $sent = sendEmail($u['email'], "Notification from DisNaija", $finalMessage);
             }
 
             if ($channel === 'sms') {
